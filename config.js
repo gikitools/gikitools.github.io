@@ -7,4 +7,4 @@
    ───────────────────────────────────────────────────────────────── */
 
 window.HAMRAH_URL = "https://ktxjxkvmnkbmvajftrvs.supabase.co";
-window.HAMRAH_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+window.HAMRAH_KEY = "sb_publishable_bPv7NkS7x1OLlMI-HY9IrxQ_Ri9_QizW";
