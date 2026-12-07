@@ -2,438 +2,570 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-
-<!-- ==================================================================
-     SETTINGS — the only two lines you ever need to change.
-     Copy them from Supabase:  Project Settings  ->  API
-     Both are safe to be public. Never paste the service_role key here.
-     ================================================================== -->
-<script>
-window.HAMRAH_URL = "https://ktxjxkvmnkbmvajftrvs.supabase.co";
-window.HAMRAH_KEY = "sb_publishable_bPv7NkS7x1OLlMIHY9IrxQ_Ri9_QizW";
-</script>
-<!-- ============== nothing below here needs editing ================= -->
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hamrah — GIKI Campus Board</title>
 <meta name="description" content="Food runs and carpool seats at GIKI. Post a run, book a spot.">
 <meta name="theme-color" content="#1C6758">
-<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiSGFtcmFoIFx1MjAxNCBHSUtJIENhbXB1cyBCb2FyZCIsInNob3J0X25hbWUiOiJIYW1yYWgiLCJkZXNjcmlwdGlvbiI6IkZvb2QgcnVucyBhbmQgY2FycG9vbCBzZWF0cyBhdCBHSUtJLiBQb3N0IGEgcnVuLCBib29rIGEgc3BvdC4iLCJzdGFydF91cmwiOiIuLyIsInNjb3BlIjoiLi8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI0YyRUZFOSIsInRoZW1lX2NvbG9yIjoiIzFDNjc1OCIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQU1BQUFBREFDQUlBQUFEZHZ2dFFBQUFFdTBsRVFWUjQydTNkeTFIa01CUkFVYUZ5R0VSQVJHUXdTN2FFd0pia2lHY1dVMFZOTVo5MjI5aCtuM08zZE5QNlhEL1oxcFAwOFBqamVRQmJtWm9BQkFLQlFDQVFDQ0FRQ0FRQ2dVQUFnVUFnRUFnRUFnZ0VBb0ZBSUJCQUlCQUkxN0pvZ2ovNWVIdi8xNStlWGwrMGp3Z0VBb0ZBSUJBSUJCQUlCQUtCUUNDQVFDQVFDQVFDQVRkNHNFUFpXREVKUDB6TEUyaVBMcFFpMENIU2tLbUZRS2Q1MDlDa3lnSmQ2RTBmazJvS0ZFcWQyaHBWRXlpc09sVTFxaU5RQ25YcWFWUkJvSFRxVk5Jb3ZVRGZhTTluWDY1WjFuUEU3dzdyd25LcHM2Zm52bngzVDJGK2ZUZXBSa3MzZXc3cXA5Ly83YmF5ZmJ5OVozUm9hYUxPbVgyemVaakxHSXBtZVh1ZVhsK3U2cEp0UDUzcm1XQVd0dWRDZFhZV0k1RkRTMVYxWWo2dXI2OUlsdUZzMWt2VGlkem85eFl2ZmlpYVpld0pyczdtb2daM2FKYXhaOVI5QngzWm9ja2VEaFVVYUdWN0pScTI5bGNocGtNUjU4TFcyek5HdTBTVWFMV2V3eVMyR2xVU2FNMkZXRFU5ZEUyOW9nMWtrejBjS2lJUWV6STZOTjBscUdrRmdXNWVVdDNXZmQ2c2I1QWdOTm5Eb2VKRFdPZHRETXpHRjE5VG9mV213Y3RBVm5ZSVkwLzhkcGhod3c5NzFyZkdoVUhJRm5mSUtaRHdVeU1JaVVCSUtKRHdVeVlJaVVESUpwRHdVeWtJT2JYWnFjMkZCTHEyZTlaY3ZwK2Z1YkNvVDY4dmNlWi9Gak5mbTNkamlSbVRUdDRtWmpZUFAvdUZ2dVNTaUdQdDRrYm51LzVWejl1ajJYUDhPcUlrdFdzWGZRZzc4L0k5cm4zUDdMa2dBVzhhdWVUSEVTaFc3N1p5YVBhNUFUcXpBSDBxTzcwL0hESVZEV0VCUTBLVGdXeXloME1FQW9GQW9KZ0pFdGVPSTBmLytuOWE3NXlLaTBBZ0VBaFUrRG1vOXJPWUNBUUNnVUFnRUFnRUVBZ0VBb0ZBb0NIbGFraVhFNEZBSUhRWDZNS3NnMnRIa0F1VFZjNnB1QWdFQW9GQUpVZXhEc3VWcGlWVTdLbC8zQk1jOTNUOUZYbG1BZnBVZGxvTGJQQWlVS0RlN2JiT2Z6WWN6by9yNHhyYlpNVVZLTTdWZVVSSmF0ZHUyR1R6cjYzOExkZHg1KzFwWnZPSDB2MTluM1IzNHF3UktOUXU2MThNdUt0Z1lhUE95UVZiT3UreXZzR2tDTjZFdWdJZHR1S2VKdHM5VU5qelkwZis2WXZ6MVpmT2dZUUNDVUpsenVvVGdaQlRJRUdveGxHaEloRFNDaVFJRlRpcGVNcTRrM21ZV0tDYmx3NkhicmJBdGE4OXA5ZSt3MHZ6MmpmUm5ZTlEvTHJuT082cHAwUEJCNjlrWjZaMmN5aUZQY25lQS9WeEtGRk5aNjc3d1E0T3JhbGpuQ2VQbWU2Wm9yWkR1ZXlKT0lSMWRpaWRQWW5ud3VvNWxMUkdENDgvbnZPMjVrR1g0L2s1MGRmV3QyQUVXdGxTSDIvdjJVUFIraXJFZkdVL0M3eWt6K3ZRK3BLSG5mQ1pOU1o2TWpwVXdKNEVOOUYzT1pSRm83dUtHbnl5ZVJhYmNBNnUwYjNGaTUrcXNKVGNDT0hYSjBPMS9yMWFaOGx5bVlWelg0SkVvdzNGU0pRak5jdm5UMTJvMGJhZnpwVmh0elRaMStmejh5ZDB6MlpmTXlabkxubFRPYmYxMCsvZitzWU8yeC9ra3FiMkxwMjNHUHZ5M1hzZjkyU0ZqN0J6WVgwbVZyT3ZLYWdnVUZLTmFpeEhxU05RSW8wcXJXU3FKbEJ3amVvdGdxc3BVRUNOcXE2ZnJDeFFCSlBLcjd0dElkRDVKdlZacjkxTG9FTmw2cm5JdjY5QU81V3lKd1NCNHA2bFBleFFCZ0lCQkFLQlFDQVFDQ0FRQ0FRQ2dVQUFnVUFnRUFqRGJEeEVJSUJBSUJBSUJBSUJCQUtCUUNBUUNDQVFDQVFDZ1VBQWdVQWdFQWdFQW9HQXpmd0U1cHBSUWxIb0hNRUFBQUFBU1VWT1JLNUNZSUk9Iiwic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsic3JjIjoiZGF0YTppbWFnZS9wbmc7YmFzZTY0LGlWQk9SdzBLR2dvQUFBQU5TVWhFVWdBQUFnQUFBQUlBQ0FJQUFBQjdHa090QUFBTDZFbEVRVlI0MnUzZHdWSGpTaFNHMFN1WHcxQUVSS1FNdEdSTENHeWRuT09aaGF0WVRURURDS3Y3L3VjRThON1FWdCt2VzhETXN1NWJBWkRuWWdrQUJBQUFBUUJBQUFBUUFBQUVBQUFCQUVBQUFCQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUJBQUFBUUJBQUFBUUFBQUVBQUFCQUVBQUFCQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUJBQUFBUUJBQUFBUUFBQUVBSUEycnBhQXh1N3Z0eC8rRjE3ZVhpMGpiZ0FBQ0FBQUFnQ0FBQUFnQUFBSUFBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQWdBQUFJQWdBQUFJQUFBQ0FBQUFnQ0FBQUFnQUFBSUFBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFIR3RaOTgwcTBNLzkvWGJnZiszbDdkV1NJZ0RRZHNwckF3SUFacjBxSUFCZzR1c0JBZ0NHdmhnZ0FHRG9pd0VDQUlhK0dDQUFZTzRyQVFJQTVyNFNJQUNZK3lnQkFvQzVqeElnQUpqN0tBRUNnTkdQRENBQUdQM0lBQUtBdVk4U0lBQVkvY2dBQW9EUmp3d2dBQmo5eUFBQ2dOR1BEQ0FBR1AzSUFBS0EwWThNSUFBWS9jZ0FmM094QkpqK1BtN2NBREFMY0JYQURZQ00wZDk3K2g4eTNYcVB5UGJQQUorN1dnSUhmMVArMi8rTEhzdDRmNys1Q2dnQVJyOXgvOU0vejZUTCsvaGp5NEFBWVBvYitzZjhhYWRiYlZjQkFjRG9OL0YvNVF1WjRpTndGUkFBVEg5ei94ZS93UEUvRGxjQkFjRG9OL1J6WHhPNUNnZ0Fwcis1SDMwdGNCVW92d2VBNlgvZ3ZETlE1bG9adnlqZ0JvRFI3OGlmZXlId09rZ0FNUDNOL2VnU2VCMVVYZ0ZoK252VkU3dVNYZ2U1QVdEME8vV2ZzNm9qZk1wZUJ3a0Fwcis1SC8xZXlPdWc4Z29JMDkvYm50ZzE5enBJQUlpZS9rWi9lQVkwUUFCSTNINUd2d3hvZ0FDUStPOTRHUDErdWRxL0tpTUFPUGpqS3VBcUlBQjAzMlpHdnd4b2dBQVFOLzJOZmhuUUFBRWdkUHBiZWQ4WTBBQUJJR3Y2Ty9pN0NtaUFBQkE2L1MyN3E0QUdDQUJaMDkvQjMxVkFBd1NBME9sdnpWMEZORUFBeUpyK0R2NnVBaG9nQUlST2Z3dnVLcUFCQW9EcGp3Wm9nQURRZmZwNzdjTXpud0VORUFBR212NVdteWMvREJvd21tWGRONnRnK29QSFR3Qm92djNzUFR5SGxGZEFidnJnSVJFQUlvNWROamJqUENxK0dTQUFtUDVvQUFKZytwdithQUFDWVBxYi9tZ0FBbUQ2bS81b0FBS0E2WThIaWZKN0FJNy9kaXdlV3R3QWJDUWJpUjVYQVMrQ0JNRDBOLzNSQUFRQUFBRncvSGY4eHlVQUFURDlUWDgwQUFFdy9VMS9OQUFCc0JVdEFoNDhCQ0R1K0c4VDBySUJMZ0VDWVBxYi9tZ0FBb0RwajBjUkFYRDh0K1VJYVlCTGdBQ1kvbUFUSVFBNC91T3hSQUM4L0FFdmdoQUEweDgwQUFFQVFBQWMvOEVsQUFHd3FjRGppZ0RNZWZ5M25kQUFsd0FCOERQTFlJc2hBRTVTNE5GRkFMejhBUytDRUFBQUJNRHhIMXdDRUFEYkJqek1DSUNmVEFDYkRnRndZZ0tQdEFBdzFFbkVWa0VEWEFJRUFBQUJjUHdIbHdDWEFBRUFRQUFjLzhFbHdDVkFBQUFRQU1kL2NBbEFBUHlVTkhqZ0VRQUFCR0MwSzZmVEVDNEIzZ0lKQUFBQzRQZ1BMZ0V1QVFJQWdBQTQvb05MZ0V1QUFBRHdNMWRMZ0t1Ynl4bVpsblhmcklMM1B6NHNINVlQeXcwQXpKRi8vSmZORndRQWg1VFFmeDcyNDMvblF6eHdPL2orYmZrbXNDbkRWeitVRXorWGMvL3YyS3B1QUk3L2R2Z29meGdmcTB1QUFFRG80ZTd4WjVNQnlpc2djNGZNOXkzZUM5bXdBb0QzUDlINzJRQ3lOY29ySUlpZHBONEk0UVpnQmhHOThoNGVLeThBdU9UbXZrbjNYUUViUkFBZyt1eW1BUWhBOUw1MXVna2ZsQnJ3NUcxaXdjczNnVEVmZldjWTNBQXcvWDJ4SUFDK3UyVWcrcEp0RmdHd0JIYXBSZmFGVzJRQkFQdlRsNDhBZ1BGbkVSQUF5anROZzg5UzJESUNZRnNDTnJJQWdEMXBRUkFBWEdZTk84dGk0d2dBR0hNV0J3R3dGUUhiV1FEQVByUkVDQUJHR3hZS0FTamZ5QUpzSHdIQXFSYkxoUURZZnRZVGkyWTlCUUFBQVNodk1KMjhMSjFOaEFBQUlBQTR3MXBBRUFBQUJBQUFBWERwdHBLV0VTc3BBT1duRjhCV1FnQncycktZSUFBQUFnQ0FBRUI1WldGSkVRQUFCQUFBQVFCQUFNcWJWcXloaGJXR0FrRDUxUld3b1FRQUFBRUFRQUFBRUFES045bXd2QWdBQUFJQWdBQUFJQUFBQ0FBQUFnQ0FBQUFnQUFBSUFBQUNBSUFBQUNBQUFBSUFnQUFBSUFBQUNBQ1VmN3ZWOGlJQUFBZ0FBQUlBZ0FDVWY3c1ZzS0VFb0h5VHpScGlZYTJoQUFBZ0FBQUlBQUFDUUhuVGlpVkZBQUFRQUFBRWdQTEt3bUtDQUpSZlhRRmJDUUZ3MnJLU2xoRXJLUUFBQ0FBQUFvQkx0d1VFQVFCQUFNcFBMempEV2pxYlNBQUFFQUFuTDZ5blJiT2VBZ0MybitWQ0FDaHZNTUgyRVFCd3FyVlFDQUFZYlpZSUFiQVBBZHRaQU1CV3REZ0lRUGxHRnNhY1piRnhCQUFNT3d1Q0FOaVRnSTBzQUM2enRxV2x3SllSQUF3K2l3QUNnUEhueXdjQnNEOHRzaThjaXl3QTVaMm1YZXBMdGxrUUFBeEVYeXg4MTlVU01OUlk3SDM2TS9weEF3amRzUzYyNFNQUzlIL3lOckhnQW9CQjZZc0NBZkRkcmFuR1padUoyZWxyc1VFRXdJRVVLKy9oc2ZMbG04RGdPOE1HRUc0QXVPUWFwcWEvclNFQUJoQ3hiOUs5OGJkaHl5c2dTSHNqWk9nZ0FQelhWZGV3T0dUVWpsQUNINlgzUCtVVmtFc2xhZTlidk8yeFZkMEFjQW5JdWhENDRCei9CUUNHUHZvZE8xTU1mVnBhMW4yekNtY2RWWXlWWVQ4NEg0MDk1UVlBM2d0RCtTWXdBQUxnSU9sN1grRDlqd0FBSUFBdUFTNEI0UGd2QUFBSWdFdUFTd0E0L2dzQUFBS0FTd0FlZUFTZ3ZBV3lKVEQ5dmY4UkFBQUV3Q1VBSFA4ZC93VUFBQUZ3Q1FESGY4ZC9BUUJBQUZ3Q3dQRWZBYkJWd0NPTkFQakhSc0NtUXdDY21NRERqQUJNZEI2eGJURDlIZjhGQUFBQmNBa0F4MzhFd0JZQ2p5NEM0Q2NUd0JaREFMd0lBaTkvRUFEYkNUeXVDRUNIVzZwTlJmTDBkL3dYQUFBRXdDVUFIUDhSQUEwQTB4OEJzTTNBWTRrQStKbGxzSWtRQUMrQ3dNc2ZCTUNXQTQ4aUFqRC9IZGJHby9IMGQvd1hBQTNRQUV4L0JBQU53SU9IQUxnRTJJbzBudjZPL3dLZ0FScUE2WThBYUlBR1lQb2pBQUFJZ0V1QVN3Q08vd2lBQm1nQXBqOWZ0Nno3WmhWYS9oU2RIWVZuRlRjQW14WThTQWhBWmYwMWg3WXU0ejlDanY4Q29BRWFnT21QQUdpQUJtRDZJd0Fhb0FHWS9naUFCbWdBcGo4Q2dBYmdJYUg4SG9DOTUveUZ4dzgzZ1BJaXlDa1AweDgzQUZ2UlZqeHFNYTJTUjg0TmdKNzNBRmNCcHczVFh3QUliWURYUWU2YXByOEFvQUdZL3FhL0FKRGFBQm53MnNmMEZ3QkNHK0FxNE9Cditnc0E2UTJRQVFkLzAxOEFDRzJBcTRDRHYra3ZBS1EzUUFZYy9FMS9BU0MwQWE0Q0R2Nm12d0NRM2dBWmNQQTMvUVdBMEFiSWdORnYrZ3NBMFEyUUFhUGY5QmNBaG1qQXVSbndFWGpkUDhqVGlBQzRDcmdLT1BnNytDTUFHaUFEUnIvcGp3Qm9nQXdZL2FZL243aGFnaDROT0gwY2ZQd0J6SVdFNzc3NGxBV0E0ZTRCSXd5SXg1L0JnREQ2S2ErQXlOeWMzZ3UxWEVuVDN3MEFyNE84RjByOFdWc2ZvZ0RnZFpBU3hQMk9oVSt0dkFMQzZ5Q3ZoZ0pYeHZSM0E4RHJJQmVDeEYrcjlnRUpBRjRIUFdQODVjeWFLZTVBUnI4QTRDcmdXcEQ0ZHlpWi9nS0FxOEFRZzNMZVlUVGpkenVNZmdIQVZjQnJvc1MvS3RYMEZ3QmNCV1lhcjZmL2RYaCtaZ3dCd0ZWZ3VCRjgxRkJyLzNPcnBuK3NaZDAzcTFCK0RCRy9MSUlBSUFNWS9aVGZCTVk0d01lTkd3Q3VBaGo5Q0FBeWdOR1BBQ0FER1AwSUFES0EwWThBSUFNWS9RZ0FNb0RSandBZ0F4ajlDQUJLZ0xtUEFDQURHUDBJQURLQTBZOEFvQVNZK3dnQVNvQzVqd0NnQk9ZK0NBQktZTzZEQUtBRTVqNElBR0pnNklNQUlBYUdQZ2dBWW1Eb2d3Q2dCeVkrQ0FDcVlOWWpBQUtBTnBqeUNBRElnTkZQa0lzbEFCQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFCQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQURqSnN1NmJWUUJ3QXdCQUFBQVFBQUFFQUFBQkFFQUFBQkFBQUFRQUFBRUFRQUFBRUFBQUJBQUFBUUJBQUFBUUFBQUVBQUFCQUVBQUFCQUFBQVFBQUFFQVFBQUFFQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBQkFBQUFRQUFBRUFRQUFBRUFBQUJBQUFBUUJBQUFBUUFBQUVBQUFCQUVBQUFCQUFBQVFBQUFFQVFBQUFFQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBSmpZSDc1a0JCNlB1UUhmQUFBQUFFbEZUa1N1UW1DQyIsInNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9wbmciLCJwdXJwb3NlIjoiYW55IG1hc2thYmxlIn1dfQ==">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hamrah">
+<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiSGFtcmFoIFx1MjAxNCBHSUtJIENhbXB1cyBCb2FyZCIsInNob3J0X25hbWUiOiJIYW1yYWgiLCJkZXNjcmlwdGlvbiI6IkZvb2QgcnVucyBhbmQgY2FycG9vbCBzZWF0cyBhdCBHSUtJLiIsInN0YXJ0X3VybCI6Ii4vIiwic2NvcGUiOiIuLyIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwib3JpZW50YXRpb24iOiJwb3J0cmFpdCIsImJhY2tncm91bmRfY29sb3IiOiIjRjJFRkU5IiwidGhlbWVfY29sb3IiOiIjMUM2NzU4IiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBTUFBQUFEQUNBSUFBQURkdnZ0UUFBQUV1MGxFUVZSNDJ1M2R5MUhrTUJSQVVhRnlHRVJBUkdRd1M3YUV3SmJraUdjV1UwVk5NWjkyMjloK24zTzNkTlA2WEQvWjFwUDA4UGpqZVFCYm1ab0FCQUtCUUNBUUNDQVFDQVFDZ1VBQWdVQWdFQWdFQWdnRUFvRkFJQkJBSUJBSTE3Sm9nai81ZUh2LzE1K2VYbCswandnRUFvRkFJQkFJQkJBSUJBS0JRQ0NBUUNBUUNBUUNBVGQ0c0VQWldERUpQMHpMRTJpUExwUWkwQ0hTa0ttRlFLZDUwOUNreWdKZDZFMGZrMm9LRkVxZDJocFZFeWlzT2xVMXFpTlFDblhxYVZSQm9IVHFWTklvdlVEZmFNOW5YNjVaMW5QRTd3N3J3bktwczZmbnZueDNUMkYrZlRlcFJrczNldzdxcDkvLzdiYXlmYnk5WjNSb2FhTE9tWDJ6ZVpqTEdJcG1lWHVlWGwrdTZwSnRQNTNybVdBV3R1ZENkWFlXSTVGRFMxVjFZajZ1cjY5SWx1RnMxa3ZUaWR6bzl4WXZmaWlhWmV3SnJzN21vZ1ozYUpheFo5UjlCeDNab2NrZURoVVVhR1Y3SlJxMjlsY2hwa01SNThMVzJ6Tkd1MFNVYUxXZXd5UzJHbFVTYU0yRldEVTlkRTI5b2cxa2t6MGNLaUlRZXpJNk5OMGxxR2tGZ1c1ZVV0M1dmZDZzYjVBZ05ObkRvZUpEV09kdERNekdGMTlUb2ZXbXdjdEFWbllJWTAvOGRwaGh3dzk3MXJmR2hVSElGbmZJS1pEd1V5TUlpVUJJS0pEd1V5WUlpVURJSnBEd1V5a0lPYlhacWMyRkJMcTJlOVpjdnArZnViQ29UNjh2Y2VaL0ZqTmZtM2RqaVJtVFR0NG1aallQUC91RnZ1U1NpR1B0NGtibnUvNVZ6OXVqMlhQOE9xSWt0V3NYZlFnNzgvSTlybjNQN0xrZ0FXOGF1ZVRIRVNoVzc3WnlhUGE1QVRxekFIMHFPNzAvSERJVkRXRUJRMEtUZ1d5eWgwTUVBb0ZBb0pnSkV0ZU9JMGYvK245YTc1eUtpMEFnRUFoVStEbW85ck9ZQ0FRQ2dVQWdFQWdFRUFnRUFvRkFvQ0hsYWtpWEU0RkFJSFFYNk1Lc2cydEhrQXVUVmM2cHVBZ0VBb0ZBSlVleERzdVZwaVZVN0tsLzNCTWM5M1Q5RlhsbUFmcFVkbG9MYlBBaVVLRGU3YmJPZnpZY3pvL3I0eHJiWk1VVktNN1ZlVVJKYXRkdTJHVHpyNjM4TGRkeDUrMXBadk9IMHYxOW4zUjM0cXdSS05RdTYxOE11S3RnWWFQT3lRVmJPdSt5dnNHa0NONkV1Z0lkdHVLZUp0czlVTmp6WTBmKzZZdnoxWmZPZ1lRQ0NVSmx6dW9UZ1pCVElFR294bEdoSWhEU0NpUUlGVGlwZU1xNGszbVlXS0NibHc2SGJyYkF0YTg5cDllK3cwdnoyamZSbllOUS9Mcm5PTzZwcDBQQkI2OWtaNloyY3lpRlBjbmVBL1Z4S0ZGTlo2Nzd3UTRPcmFsam5DZVBtZTZab3JaRHVleUpPSVIxZGlpZFBZbm53dW81bExSR0Q0OC9udk8yNWtHWDQvazUwZGZXdDJBRVd0bFNIMi92MlVQUitpckVmR1UvQzd5a3ordlErcEtIbmZDWk5TWjZNanBVd0o0RU45RjNPWlJGbzd1S0dueXllUmFiY0E2dTBiM0ZpNStxc0pUY0NPSFhKME8xL3IxYVo4bHltWVZ6WDRKRW93M0ZTSlFqTmN2blQxMm8wYmFmenBWaHR6VFoxK2Z6OHlkMHoyWmZNeVpuTG5sVE9iZjEwKy9mK3NZTzJ4L2trcWIyTHAyM0dQdnkzWHNmOTJTRmo3QnpZWDBtVnJPdkthZ2dVRktOYWl4SHFTTlFJbzBxcldTcUpsQndqZW90Z3FzcFVFQ05xcTZmckN4UUJKUEtyN3R0SWRENUp2VlpyOTFMb0VObDZybkl2NjlBTzVXeUp3U0I0cDZsUGV4UUJnSUJCQUtCUUNBUUNDQVFDQVFDZ1VBQWdVQWdFQWpEYkR4RUlJQkFJQkFJQkFJQkJBS0JRQ0FRQ0NBUUNBUUNnVUFBZ1VBZ0VBZ0VBb0dBemZ3RTVwcFJRbEhvSE1FQUFBQUFTVVZPUks1Q1lJST0iLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJzcmMiOiJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQWdBQUFBSUFDQUlBQUFCN0drT3RBQUFMNkVsRVFWUjQydTNkd1ZIalNoU0cwU3VYdzFBRVJLUU10R1JMQ0d5ZG5PT1poYXRZVFRFRENLdjcvdWNFOE43UVZ0K3ZXOERNc3U1YkFaRG5ZZ2tBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBQkFBQUFRQUFBRUFRQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBQkFBQUFRQUFBRUFRQUFBQkFBQUFRQkFBQUFRQUFBRUFJQTJycGFBeHU3dnR4LytGMTdlWGkwamJnQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0NBQUFBZ0FBQUlBQUFDQUlBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUhHdFo5ODBxME0vOS9YYmdmKzNsN2RXU0lnRFFkc3ByQXdJQVpyMHFJQUJnNHVzQkFnQ0d2aGdnQUdEb2l3RUNBSWErR0NBQVlPNHJBUUlBNXI0U0lBQ1kreWdCQW9DNWp4SWdBSmo3S0FFQ2dOR1BEQ0FBR1AzSUFBS0F1WThTSUFBWS9jZ0FBb0RSand3Z0FCajl5QUFDZ05HUERDQUFHUDNJQUFLQTBZOE1JQUFZL2NnQWYzT3hCSmorUG03Y0FEQUxjQlhBRFlDTTBkOTcraDh5M1hxUHlQYlBBSis3V2dJSGYxUCsyLytMSHN0NGY3KzVDZ2dBUnI5eC85TS96NlRMKy9oank0QUFZUG9iK3NmOGFhZGJiVmNCQWNEb04vRi81UXVaNGlOd0ZSQUFUSDl6L3hlL3dQRS9EbGNCQWNEb04vUnpYeE81Q2dnQXByKzVIMzB0Y0JVb3Z3ZUE2WC9ndkROUTVsb1p2eWpnQm9EUjc4aWZleUh3T2tnQU1QM04vZWdTZUIxVVhnRmgrbnZWRTd1U1hnZTVBV0QwTy9XZnM2b2pmTXBlQndrQXByKzVILzFleU91Zzhnb0kwOS9ibnRnMTl6cElBSWllL2taL2VBWTBRQUJJM0g1R3Z3eG9nQUNRK085NEdQMSt1ZHEvS2lNQU9QampLdUFxSUFCMDMyWkd2d3hvZ0FBUU4vMk5maG5RQUFFZ2RQcGJlZDhZMEFBQklHdjZPL2k3Q21pQUFCQTYvUzI3cTRBR0NBQlowOS9CMzFWQUF3U0EwT2x2elYwRk5FQUF5SnIrRHY2dUFob2dBSVJPZnd2dUtxQUJBb0Rwandab2dBRFFmZnA3N2NNem53RU5FQUFHbXY1V215Yy9EQm93bW1YZE42dGcrb1BIVHdCb3Z2M3NQVHlIbEZkQWJ2cmdJUkVBSW81ZE5qYmpQQ3ErR1NBQW1QNW9BQUpnK3B2K2FBQUNZUHFiL21nQUFtRDZtLzVvQUFLQTZZOEhpZko3QUk3L2Rpd2VXdHdBYkNRYmlSNVhBUytDQk1EME4vM1JBQVFBQUFGdy9IZjh4eVVBQVREOVRYODBBQUV3L1UxL05BQUJzQlV0QWg0OEJDRHUrRzhUMHJJQkxnRUNZUHFiL21nQUFvRHBqMGNSQVhEOHQrVUlhWUJMZ0FDWS9tQVRJUUE0L3VPeFJBQzgvQUV2Z2hBQTB4ODBBQUVBUUFBYy84RWxBQUd3cWNEamlnRE1lZnkzbmRBQWx3QUI4RFBMWUlzaEFFNVM0TkZGQUx6OEFTK0NFQUFBQk1EeEgxd0NFQURiQmp6TUNJQ2ZUQUNiRGdGd1lnS1B0QUF3MUVuRVZrRURYQUlFQUFBQmNQd0hsd0NYQUFFQVFBQWMvOEVsd0NWQUFBQVFBTWQvY0FsQUFQeVVOSGpnRVFBQUJHQzBLNmZURUM0QjNnSUpBQUFDNFBnUExnRXVBUUlBZ0FBNC9vTkxnRXVBQUFEd00xZExnS3VieXhtWmxuWGZySUwzUHo0c0g1WVB5dzBBekpGLy9KZk5Gd1FBaDVUUWZ4NzI0My9uUXp4d08vaitiZmttc0NuRFZ6K1VFeitYYy8vdjJLcHVBSTcvZHZnb2Z4Z2ZxMHVBQUVEbzRlN3haNU1CeWlzZ2M0Zk05eTNlQzltd0FvRDNQOUg3MlFDeU5jb3JJSWlkcE40STRRWmdCaEc5OGg0ZUt5OEF1T1RtdmtuM1hRRWJSQUFnK3V5bUFRaEE5TDUxdWdrZmxCcnc1RzFpd2NzM2dURWZmV2NZM0FBdy9YMnhJQUMrdTJVZytwSnRGZ0d3QkhhcFJmYUZXMlFCQVB2VGw0OEFnUEZuRVJBQXlqdE5nODlTMkRJQ1lGc0NOcklBZ0QxcFFSQUFYR1lOTzh0aTR3Z0FHSE1XQndHd0ZRSGJXUURBUHJSRUNBQkdHeFlLQVNqZnlBSnNId0hBcVJiTGhRRFlmdFlUaTJZOUJRQUFBU2h2TUoyOExKMU5oQUFBSUFBNHcxcEFFQUFBQkFBQUFYRHB0cEtXRVNzcEFPV25GOEJXUWdCdzJyS1lJQUFBQWdDQUFFQjVaV0ZKRVFBQUJBQUFBUUJBQU1xYlZxeWhoYldHQWtENTFSV3dvUVFBQUFFQVFBQUFFQURLTjltd3ZBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFJQWdBQUFJQUFBQ0FDVWY3dlY4aUlBQUFnQUFBSUFnQUNVZjdzVnNLRUVvSHlUelJwaVlhMmhBQUFnQUFBSUFBQUNRSG5UaWlWRkFBQVFBQUFFZ1BMS3dtS0NBSlJmWFFGYkNRRncycktTbGhFcktRQUFDQUFBQW9CTHR3VUVBUUJBQU1wUEx6akRXanFiU0FBQUVBQW5MNnluUmJPZUFnQzJuK1ZDQUNodk1NSDJFUUJ3cXJWUUNBQVliWllJQWJBUEFkdFpBTUJXdERnSVFQbEdGc2FjWmJGeEJBQU1Pd3VDQU5pVGdJMHNBQzZ6dHFXbHdKWVJBQXcraXdBQ2dQSG55d2NCc0Q4dHNpOGNpeXdBNVoybVhlcEx0bGtRQUF4RVh5eDgxOVVTTU5SWTdIMzZNL3B4QXdqZHNTNjI0U1BTOUgveU5ySGdBb0JCNllzQ0FmRGRyYW5HWlp1SjJlbHJzVUVFd0lFVUsrL2hzZkxsbThEZ084TUdFRzRBdU9RYXBxYS9yU0VBQmhDeGI5Szk4YmRoeXlzZ1NIc2paT2dnQVB6WFZkZXdPR1RVamxBQ0g2WDNQK1VWa0VzbGFlOWJ2TzJ4VmQwQWNBbkl1aEQ0NEJ6L0JRQ0dQdm9kTzFNTWZWcGExbjJ6Q21jZFZZeVZZVDg0SDQwOTVRWUEzZ3REK1NZd0FBTGdJT2w3WCtEOWp3QUFJQUF1QVM0QjRQZ3ZBQUFJZ0V1QVN3QTQvZ3NBQUFLQVN3QWVlQVNndkFXeUpURDl2ZjhSQUFBRXdDVUFIUDhkL3dVQUFBRndDUURIZjhkL0FRQkFBRndDd1BFZkFiQlZ3Q09OQVBqSFJzQ21Rd0NjbU1ERGpBQk1kQjZ4YlREOUhmOEZBQUFCY0FrQXgzOEV3QllDank0QzRDY1R3QlpEQUx3SUFpOS9FQURiQ1R5dUNFQ0hXNnBOUmZMMGQvd1hBQUFFd0NVQUhQOFJBQTBBMHg4QnNNM0FZNGtBK0psbHNJa1FBQytDd01zZkJNQ1dBNDhpQWpEL0hkYkdvL0gwZC93WEFBM1FBRXgvQkFBTndJT0hBTGdFMklvMG52Nk8vd0tnQVJxQTZZOEFhSUFHWVBvakFBQUlnRXVBU3dDTy93aUFCbWdBcGo5ZnQ2ejdaaFZhL2hTZEhZVm5GVGNBbXhZOFNBaEFaZjAxaDdZdTR6OUNqdjhDb0FFYWdPbVBBR2lBQm1ENkl3QWFvQUdZL2dpQUJtZ0FwajhDZ0FiZ0lhSDhIb0M5NS95Rnh3ODNnUElpeUNrUDB4ODNBRnZSVmp4cU1hMlNSODROZ0o3M0FGY0JwdzNUWHdBSWJZRFhRZTZhcHI4QW9BR1kvcWEvQUpEYUFCbncyc2YwRndCQ0crQXE0T0J2K2dzQTZRMlFBUWQvMDE4QUNHMkFxNENEditrdkFLUTNRQVljL0UxL0FTQzBBYTRDRHY2bXZ3Q1EzZ0FaY1BBMy9RV0EwQWJJZ05Gditnc0EwUTJRQWFQZjlCY0FobWpBdVJud0VYamRQOGpUaUFDNENyZ0tPUGc3K0NNQUdpQURSci9wandCb2dBd1kvYVkvbjdoYWdoNE5PSDBjZlB3QnpJV0U3Nzc0bEFXQTRlNEJJd3lJeDUvQmdERDZLYStBeU55YzNndTFYRW5UM3cwQXI0TzhGMHI4V1ZzZm9nRGdkWkFTeFAyT2hVK3R2QUxDNnlDdmhnSlh4dlIzQThEcklCZUN4RityOWdFSkFGNEhQV1A4NWN5YUtlNUFScjhBNENyZ1dwRDRkeWlaL2dLQXE4QVFnM0xlWVRUamR6dU1mZ0hBVmNCcm9zUy9LdFgwRndCY0JXWWFyNmYvZFhoK1pnd0J3RlZndUJGODFGQnIvM09ycG4rc1pkMDNxMUIrREJHL0xJSUFJQU1ZL1pUZkJNWTR3TWVOR3dDdUFoajlDQUF5Z05HUEFDQURHUDBJQURLQTBZOEFJQU1ZL1FnQU1vRFJqd0FnQXhqOUNBQktnTG1QQUNBREdQMElBREtBMFk4QW9BU1krd2dBU29DNWp3Q2dCT1krQ0FCS1lPNkRBS0FFNWo0SUFHSmc2SU1BSUFhR1BnZ0FZbURvZ3dDZ0J5WStDQUNxWU5ZakFBS0FOcGp5Q0FESWdORlBrSXNsQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBQkFBQUFRQUFBRUFRQUFBRUFBQUJBQUFBUUJBQUFBUUFBQUVBQUFCQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBRGpKc3U2YlZRQndBd0JBQUFBUUFBQUVBQUFCQUVBQUFCQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFBUUJBQUFBUUFBQUVBQUFCQUVBQUFCQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFBUUJBQUFBUUFBQUVBQUFCQUVBQUFKallINzVrQkI2UHVRSGZBQUFBQUVsRlRrU3VRbUNDIiwic2l6ZXMiOiI1MTJ4NTEyIiwidHlwZSI6ImltYWdlL3BuZyIsInB1cnBvc2UiOiJhbnkgbWFza2FibGUifV19">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEu0lEQVR42u3dy1HkMBRAUaFyGERARGQwS7aEwJbkiGcWU0VNMZ9229h+n3O3dNP6XD/Z1pP08PjjeQBbmZoABAKBQCAQCCAQCAQCgUAAgUAgEAgEAggEAoFAIBBAIBAI17Jogj/5eHv/15+eXl+0jwgEAoFAIBAIBBAIBAKBQCCAQCAQCAQCATd4sEPZWDEJP0zLE2iPLpQi0CHSkKmFQKd509CkygJd6E0fk2oKFEqd2hpVEyisOlU1qiNQCnXqaVRBoHTqVNIovUDfaM9nX65Z1nPE7w7rwnKps6fnvnx3T2F+fTepRks3ew7qp9//7bayfby9Z3RoaaLOmX2zeZjLGIpmeXueXl+u6pJtP53rmWAWtudCdXYWI5FDS1V1Yj6ur69IluFs1kvTidzo9xYvfiiaZewJrs7mogZ3aJaxZ9R9Bx3ZockeDhUUaGV7JRq29lchpkMR58LW2zNGu0SUaLWewyS2GlUSaM2FWDU9dE29og1kkz0cKiIQezI6NN0lqGkFgW5eUt3Wfd6sb5AgNNnDoeJDWOdtDMzGF19TofWmwctAVnYIY0/8dphhww971rfGhUHIFnfIKZDwUyMIiUBIKJDwUyYIiUDIJpDwUykIObXZqc2FBLq2e9Zcvp+fubCoT68vceZ/FjNfm3djiRmTTt4mZjYPP/uFvuSSiGPt4kbnu/5Vz9uj2XP8OqIktWsXfQg78/I9rn3P7LkgAW8aueTHEShW77ZyaPa5ATqzAH0qO70/HDIVDWEBQ0KTgWyyh0MEAoFAoJgJEteOI0f/+n9a75yKi0AgEAhU+Dmo9rOYCAQCgUAgEAgEEAgEAoFAoCHlakiXE4FAIHQX6MKsg2tHkAuTVc6puAgEAoFAJUexDsuVpiVU7Kl/3BMc93T9FXlmAfpUdloLbPAiUKDe7bbOfzYczo/r4xrbZMUVKM7VeURJatdu2GTzr638Lddx5+1pZvOH0v19n3R34qwRKNQu618MuKtgYaPOyQVbOu+yvsGkCN6EugIdtuKeJts9UNjzY0f+6Yvz1ZfOgYQCCUJlzuoTgZBTIEGoxlGhIhDSCiQIFTipeMq4k3mYWKCblw6HbrbAta89p9e+w0vz2jfRnYNQ/LrnOO6pp0PBB69kZ6Z2cyiFPcneA/VxKFFNZ677wQ4OraljnCePme6ZorZDueyJOIR1diidPYnnwuo5lLRGD48/nvO25kGX4/k50dfWt2AEWtlSH2/v2UPR+irEfGU/C7ykz+vQ+pKHnfCZNSZ6MjpUwJ4EN9F3OZRFo7uKGnyyeRabcA6u0b3Fi5+qsJTcCOHXJ0O1/r1aZ8lymYVzX4JEow3FSJQjNcvnT12o0bafzpVhtzTZ1+fz8yd0z2ZfMyZnLnlTObf10+/f+sYO2x/kkqb2Lp23GPvy3Xsf92SFj7BzYX0mVrOvKaggUFKNaixHqSNQIo0qrWSqJlBwjeotgqspUECNqq6frCxQBJPKr7ttIdD5JvVZr91LoENl6rnIv69AO5WyJwSB4p6lPexQBgIBBAKBQCAQCCAQCAQCgUAAgUAgEAjDbDxEIIBAIBAIBAIBBAKBQCAQCCAQCAQCgUAAgUAgEAgEAoGAzfwE5ppRQlHoHMEAAAAASUVORK5CYII=">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEu0lEQVR42u3dy1HkMBRAUaFyGERARGQwS7aEwJbkiGcWU0VNMZ9229h+n3O3dNP6XD/Z1pP08PjjeQBbmZoABAKBQCAQCCAQCAQCgUAAgUAgEAgEAggEAoFAIBBAIBAI17Jogj/5eHv/15+eXl+0jwgEAoFAIBAIBBAIBAKBQCCAQCAQCAQCATd4sEPZWDEJP0zLE2iPLpQi0CHSkKmFQKd509CkygJd6E0fk2oKFEqd2hpVEyisOlU1qiNQCnXqaVRBoHTqVNIovUDfaM9nX65Z1nPE7w7rwnKps6fnvnx3T2F+fTepRks3ew7qp9//7bayfby9Z3RoaaLOmX2zeZjLGIpmeXueXl+u6pJtP53rmWAWtudCdXYWI5FDS1V1Yj6ur69IluFs1kvTidzo9xYvfiiaZewJrs7mogZ3aJaxZ9R9Bx3ZockeDhUUaGV7JRq29lchpkMR58LW2zNGu0SUaLWewyS2GlUSaM2FWDU9dE29og1kkz0cKiIQezI6NN0lqGkFgW5eUt3Wfd6sb5AgNNnDoeJDWOdtDMzGF19TofWmwctAVnYIY0/8dphhww971rfGhUHIFnfIKZDwUyMIiUBIKJDwUyYIiUDIJpDwUykIObXZqc2FBLq2e9Zcvp+fubCoT68vceZ/FjNfm3djiRmTTt4mZjYPP/uFvuSSiGPt4kbnu/5Vz9uj2XP8OqIktWsXfQg78/I9rn3P7LkgAW8aueTHEShW77ZyaPa5ATqzAH0qO70/HDIVDWEBQ0KTgWyyh0MEAoFAoJgJEteOI0f/+n9a75yKi0AgEAhU+Dmo9rOYCAQCgUAgEAgEEAgEAoFAoCHlakiXE4FAIHQX6MKsg2tHkAuTVc6puAgEAoFAJUexDsuVpiVU7Kl/3BMc93T9FXlmAfpUdloLbPAiUKDe7bbOfzYczo/r4xrbZMUVKM7VeURJatdu2GTzr638Lddx5+1pZvOH0v19n3R34qwRKNQu618MuKtgYaPOyQVbOu+yvsGkCN6EugIdtuKeJts9UNjzY0f+6Yvz1ZfOgYQCCUJlzuoTgZBTIEGoxlGhIhDSCiQIFTipeMq4k3mYWKCblw6HbrbAta89p9e+w0vz2jfRnYNQ/LrnOO6pp0PBB69kZ6Z2cyiFPcneA/VxKFFNZ677wQ4OraljnCePme6ZorZDueyJOIR1diidPYnnwuo5lLRGD48/nvO25kGX4/k50dfWt2AEWtlSH2/v2UPR+irEfGU/C7ykz+vQ+pKHnfCZNSZ6MjpUwJ4EN9F3OZRFo7uKGnyyeRabcA6u0b3Fi5+qsJTcCOHXJ0O1/r1aZ8lymYVzX4JEow3FSJQjNcvnT12o0bafzpVhtzTZ1+fz8yd0z2ZfMyZnLnlTObf10+/f+sYO2x/kkqb2Lp23GPvy3Xsf92SFj7BzYX0mVrOvKaggUFKNaixHqSNQIo0qrWSqJlBwjeotgqspUECNqq6frCxQBJPKr7ttIdD5JvVZr91LoENl6rnIv69AO5WyJwSB4p6lPexQBgIBBAKBQCAQCCAQCAQCgUAAgUAgEAjDbDxEIIBAIBAIBAIBBAKBQCAQCCAQCAQCgUAAgUAgEAgEAoGAzfwE5ppRQlHoHMEAAAAASUVORK5CYII=">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Hamrah">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
 <style>
 :root{
-  --bg:#F2EFE9;--surface:#fff;--surface-2:#F4F1EB;--surface-3:#EAE5DC;
-  --ink:#17120F;--ink-2:#6E655D;--ink-3:#958B82;--line:#E0DAD0;
-  --brand:#1C6758;--brand-soft:#E4EFEB;--on-brand:#fff;
-  --food:#AE4F11;--food-soft:#F8EADF;--ride:#27588C;--ride-soft:#E4ECF5;
-  --danger:#A8291D;--danger-soft:#FBEAE7;
-  --shadow:0 1px 2px rgba(23,18,15,.05),0 8px 24px -12px rgba(23,18,15,.18);
+  --bg:#F2EFE9;--surface:#fff;--surface-2:#F4F1EB;--surface-3:#E8E3DA;
+  --ink:#17120F;--ink-2:#5C544D;--ink-3:#7A7069;--line:#DCD5CA;
+  --brand:#1A6153;--brand-soft:#DFEDE8;--on-brand:#fff;
+  --food:#A3490D;--food-soft:#F7E7D9;--ride:#23527F;--ride-soft:#E0EAF4;
+  --danger:#9C2518;--danger-soft:#FAE6E3;
+  --shadow:0 1px 2px rgba(23,18,15,.05),0 10px 26px -14px rgba(23,18,15,.22);
   --display:'Outfit','Trebuchet MS',sans-serif;--body:'Figtree','Helvetica Neue',Arial,sans-serif;
-  --r:14px;color-scheme:light;
+  --r:15px;color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#110F0D;--surface:#1C1917;--surface-2:#242020;--surface-3:#2E2927;
-  --ink:#F4F0EA;--ink-2:#A79D94;--ink-3:#7E746C;--line:#332D2A;
-  --brand:#45A28C;--brand-soft:#1B2E29;--on-brand:#06120F;
-  --food:#E1894A;--food-soft:#2E211A;--ride:#79ABDD;--ride-soft:#1A2430;
-  --danger:#E0796C;--danger-soft:#2E1B18;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);color-scheme:dark;
+  --bg:#110F0D;--surface:#1D1A18;--surface-2:#272322;--surface-3:#332E2C;
+  --ink:#F6F2EC;--ink-2:#B5ABA2;--ink-3:#948A82;--line:#38322E;
+  --brand:#4DAC95;--brand-soft:#17302A;--on-brand:#05120F;
+  --food:#EC9154;--food-soft:#31221A;--ride:#86B3E4;--ride-soft:#19242F;
+  --danger:#EC8679;--danger-soft:#301916;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -14px rgba(0,0,0,.7);color-scheme:dark;
 }}
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+     font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.wrap{min-height:100%;display:flex;justify-content:center}
-.app{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column;position:relative;background:var(--bg)}
-@media(min-width:720px){
- .wrap{padding:28px 16px;background:radial-gradient(900px 500px at 15% -5%,var(--brand-soft),transparent 70%),radial-gradient(700px 400px at 95% 10%,var(--food-soft),transparent 70%),var(--bg)}
- .app{min-height:0;height:min(880px,calc(100vh - 56px));border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+/* ---- shell: percentage heights only, so Android's moving URL bar
+        can never push the tab bar off screen ---- */
+.wrap{height:100%;display:flex;justify-content:center;align-items:center}
+.app{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;
+     position:relative;background:var(--bg);overflow:hidden}
+@media(min-width:760px){
+ .wrap{padding:26px 16px;background:
+   radial-gradient(900px 500px at 15% -5%,var(--brand-soft),transparent 70%),
+   radial-gradient(700px 400px at 95% 10%,var(--food-soft),transparent 70%),var(--bg)}
+ .app{height:min(900px,100%);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow)}
 }
-.appbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
-.mark{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;flex:0 0 auto}
-.mark svg{width:19px;height:19px;color:var(--on-brand)}
-.bn{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.1}
-.bs{font-size:11px;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
-main{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
-.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:12px;color:var(--ink-3);font-size:11px;font-weight:600}
+.appbar{flex:0 0 auto;display:flex;align-items:center;gap:11px;
+        padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+        background:var(--surface);border-bottom:1px solid var(--line)}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--brand);display:grid;place-items:center;flex:0 0 auto}
+.mark svg{width:22px;height:22px;color:var(--on-brand)}
+.bn{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.1}
+.bs{font-size:12px;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-top:1px}
+.iconbtn{margin-left:auto;width:42px;height:42px;border-radius:12px;background:var(--surface-2);
+         display:grid;place-items:center;color:var(--ink-2);flex:0 0 auto;transition:transform .12s}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn:active{transform:scale(.92)}
+.iconbtn.spin svg{animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* min-height:0 is the fix — without it a flex child refuses to shrink
+   and scrolls the whole page instead of itself */
+main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+     overscroll-behavior:contain;padding-bottom:20px}
+
+.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+        background:var(--surface);border-top:1px solid var(--line);
+        padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:4px;
+               padding:9px 2px;border-radius:14px;color:var(--ink-3);font-size:12.5px;
+               font-weight:600;transition:background .14s,color .14s}
+.tabbar button svg{width:25px;height:25px}
+.tabbar button:active{background:var(--surface-2)}
 .tabbar button[aria-current="page"]{color:var(--brand);background:var(--brand-soft)}
-.tabbar svg{width:21px;height:21px}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
-.pill.food{background:var(--food-soft);color:var(--food)}
-.pill.ride{background:var(--ride-soft);color:var(--ride)}
-.pill.ok{background:var(--brand-soft);color:var(--brand)}
-.pill.flat{background:var(--surface-2);color:var(--ink-2);text-transform:none;letter-spacing:0;font-weight:600}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border-radius:12px;background:var(--brand);color:var(--on-brand);font-weight:700;font-family:var(--display);font-size:15px}
-.btn:hover{filter:brightness(1.07)}
-.btn:disabled{background:var(--surface-3);color:var(--ink-3);cursor:not-allowed;filter:none}
-.btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
-.btn.wa{background:#1E8E5A;color:#fff;text-decoration:none}
-.meter{height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden}
-.meter span{display:block;height:100%;border-radius:99px;background:var(--brand)}
-.meter.low span{background:var(--food)}
-.sectitle{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin:18px 0 8px}
-.muted{color:var(--ink-2)}.tiny{font-size:12px}.nums{font-variant-numeric:tabular-nums}
-.pad{padding:14px 16px 0}
-label.field{display:block;margin-bottom:12px}
-label.field>span{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
-input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit}
-textarea{min-height:76px;resize:vertical}
-.chips{display:flex;gap:7px;flex-wrap:wrap}
-.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--ink-2)}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:flex;align-items:center;gap:10px}
-.avatar{width:34px;height:34px;border-radius:50%;background:var(--surface-3);color:var(--ink-2);display:grid;place-items:center;font-weight:700;font-size:13px;font-family:var(--display);flex:0 0 auto}
-.hero{padding:14px 16px 2px}.hero h1{font-size:23px;line-height:1.2}
-.hero p{margin:5px 0 0;color:var(--ink-2);font-size:13.5px}
-.filterbar{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:12px 16px 10px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
-.filterbar::-webkit-scrollbar{display:none}
-.adlist{display:flex;flex-direction:column;gap:10px;padding:0 16px}
-.ad{text-align:left;width:100%;padding:13px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
-.ad:hover{transform:translateY(-1px);border-color:var(--ink-3)}
-.ad .top{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
-.ad h3{font-size:16px;line-height:1.25;margin-top:7px}
-.ad .where{font-size:12.5px;color:var(--ink-2);margin-top:2px}
-.ad .right{margin-left:auto;text-align:right;flex:0 0 auto}
-.ad .fee{font-family:var(--display);font-weight:700;font-size:15px}
-.ad .feelab{font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-.ad .mid{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);margin-bottom:9px;flex-wrap:wrap}
-.ad .mid b{color:var(--ink);font-weight:700}
-.ad .bot{display:flex;align-items:center;gap:8px;margin-top:9px}
-.ad .cta{margin-left:auto;font-size:13px;font-weight:700;color:var(--brand);font-family:var(--display)}
-.ad.full{opacity:.62}.ad.full .cta{color:var(--ink-3)}
-.empty{margin:20px 16px;padding:22px;text-align:center;border:1px dashed var(--line);border-radius:var(--r);color:var(--ink-2);font-size:13.5px}
-.alert{margin:12px 16px;padding:12px 13px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:600}
-.scrim{position:absolute;inset:0;background:rgba(10,8,6,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:20px 20px 0 0;border-top:1px solid var(--line);max-height:92%;overflow-y:auto;transform:translateY(103%);transition:transform .24s cubic-bezier(.22,.9,.3,1);padding:0 16px calc(18px + env(safe-area-inset-bottom))}
-.sheet.on{transform:translateY(0)}
-.grab{position:sticky;top:0;background:var(--surface);padding:10px 0 6px;display:flex;justify-content:center}
-.grab i{width:40px;height:4px;border-radius:99px;background:var(--surface-3);display:block}
-.toast{position:absolute;left:12px;right:12px;top:10px;z-index:60;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);transform:translateY(-140%);transition:transform .26s cubic-bezier(.22,.9,.3,1);font-size:13.5px;font-weight:600}
-.toast.on{transform:translateY(0)}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.kv:last-child{border-bottom:0}
-.note{padding:11px 12px;border-radius:11px;background:var(--surface-2);font-size:12.5px;color:var(--ink-2);line-height:1.5}
-.stepper{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;width:fit-content}
-.stepper button{width:40px;height:40px;background:var(--surface-2);font-size:18px;font-weight:700;color:var(--ink-2)}
-.stepper span{width:46px;text-align:center;font-weight:700;font-family:var(--display);display:grid;place-items:center}
-.tick{width:54px;height:54px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:4px auto 10px}
-.tick svg{width:28px;height:28px}
-.foot{padding:20px 16px 8px;text-align:center;font-size:11.5px;color:var(--ink-3);line-height:1.6}
-.skel{height:108px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);opacity:.55}
-.cfgwarn{margin:16px;padding:16px;border-radius:var(--r);background:var(--food-soft);color:var(--food);font-size:13.5px;line-height:1.6}
-.cfgwarn code{background:rgba(0,0,0,.08);padding:1px 5px;border-radius:5px;font-size:12.5px}
 </style>
 
 <div class="wrap"><div class="app">
 <header class="appbar">
   <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4"/></svg></div>
   <div><div class="bn">Hamrah</div><div class="bs">GIKI campus board</div></div>
+  <button class="iconbtn" id="refresh" aria-label="Refresh the board">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-1.6 5.3"/><path d="M20 5v6h-6"/></svg>
+  </button>
 </header>
-<main id="view"><div class="adlist" style="padding-top:16px"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></main>
+
+<main id="view"><div style="padding:18px 16px;display:flex;flex-direction:column;gap:12px">
+  <div class="boot"></div><div class="boot"></div><div class="boot"></div></div></main>
+
 <nav class="tabbar" aria-label="Main">
-  <button data-tab="board" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>Board</button>
+  <button data-tab="board" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M9 9.5V20"/></svg>Board</button>
   <button data-tab="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Post a run</button>
-  <button data-tab="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13h4l2 5 4-12 2 7h6"/></svg>My ads</button>
+  <button data-tab="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13h4l2.5 5.5L13 5l2.5 8H21"/></svg>My ads</button>
 </nav>
+
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"></div>
 <div class="toast" id="toast" role="status"></div>
 </div></div>
 
+<style>
+/* ---- shared pieces, all sized for thumbs ---- */
+.boot{height:124px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);opacity:.5}
+.pad{padding:16px 16px 0}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;
+      text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.pill.food{background:var(--food-soft);color:var(--food)}
+.pill.ride{background:var(--ride-soft);color:var(--ride)}
+.pill.ok{background:var(--brand-soft);color:var(--brand)}
+.pill.flat{background:var(--surface-2);color:var(--ink-2);text-transform:none;letter-spacing:0;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+     padding:16px;border-radius:14px;background:var(--brand);color:var(--on-brand);
+     font-weight:700;font-family:var(--display);font-size:16.5px;
+     transition:transform .1s,filter .14s;text-decoration:none}
+.btn:active{transform:scale(.985)}
+.btn:disabled{background:var(--surface-3);color:var(--ink-3);cursor:not-allowed}
+.btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.btn.wa{background:#1E8E5A;color:#fff}
+.meter{height:7px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.meter span{display:block;height:100%;border-radius:99px;background:var(--brand);transition:width .3s}
+.meter.low span{background:var(--food)}
+.sectitle{font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.07em;
+          text-transform:uppercase;color:var(--ink-3);margin:22px 0 10px}
+.muted{color:var(--ink-2)}.tiny{font-size:13.5px}.nums{font-variant-numeric:tabular-nums}
+label.field{display:block;margin-bottom:15px}
+label.field>span{display:block;font-size:14px;font-weight:700;color:var(--ink-2);margin-bottom:7px}
+input,textarea{width:100%;padding:14px;border:1px solid var(--line);border-radius:13px;
+   background:var(--surface);color:var(--ink);font-family:inherit;font-size:16px}
+input::placeholder,textarea::placeholder{color:var(--ink-3)}
+input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
+textarea{min-height:88px;resize:vertical}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{padding:11px 17px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+      font-size:15px;font-weight:600;color:var(--ink-2);transition:transform .1s}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;align-items:center;gap:11px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--surface-3);color:var(--ink-2);
+        display:grid;place-items:center;font-weight:700;font-size:14.5px;font-family:var(--display);flex:0 0 auto}
+.foot{padding:24px 16px 10px;text-align:center;font-size:13px;color:var(--ink-3);line-height:1.6}
+.alert{margin:14px 16px;padding:14px;border-radius:13px;background:var(--danger-soft);
+       color:var(--danger);font-size:14px;font-weight:600;line-height:1.5}
+</style>
+
+<style>
+/* ---- board ---- */
+.hero{padding:18px 16px 4px}
+.hero h1{font-size:25px;line-height:1.2}
+.hero p{margin:7px 0 0;color:var(--ink-2);font-size:15px}
+.filterbar{position:sticky;top:0;z-index:5;background:var(--bg);
+           padding:14px 16px 12px;display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}
+.filterbar::-webkit-scrollbar{display:none}
+.filterbar::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;
+                  background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.adlist{display:flex;flex-direction:column;gap:12px;padding:0 16px}
+.ad{text-align:left;width:100%;padding:15px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r);box-shadow:var(--shadow);transition:transform .11s,border-color .14s}
+.ad:active{transform:scale(.985);border-color:var(--brand)}
+.ad .top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ad h3{font-size:18px;line-height:1.25;margin-top:9px}
+.ad .where{font-size:14px;color:var(--ink-2);margin-top:3px}
+.ad .right{margin-left:auto;text-align:right;flex:0 0 auto}
+.ad .fee{font-family:var(--display);font-weight:700;font-size:17px}
+.ad .feelab{font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-top:2px}
+.ad .mid{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--ink-2);margin-bottom:11px;flex-wrap:wrap}
+.ad .mid b{color:var(--ink);font-weight:700}
+.ad .bot{display:flex;align-items:center;gap:10px;margin-top:11px}
+.ad .nm{font-size:14px;font-weight:600}
+.ad .sub{font-size:12.5px;color:var(--ink-3)}
+.ad .cta{margin-left:auto;font-size:14.5px;font-weight:700;color:var(--brand);font-family:var(--display);text-align:right}
+.ad.full{opacity:.6}.ad.full .cta{color:var(--ink-3)}
+.empty{margin:22px 16px;padding:28px 22px;text-align:center;border:1.5px dashed var(--line);
+       border-radius:var(--r);color:var(--ink-2);font-size:15px;line-height:1.6}
+.empty b{color:var(--ink);display:block;margin-bottom:5px;font-family:var(--display);font-size:16.5px}
+.iosbar{margin:0 16px 4px;padding:13px 14px;border-radius:13px;background:var(--brand-soft);
+        color:var(--brand);display:flex;gap:10px;align-items:flex-start;font-size:13.5px;
+        font-weight:600;line-height:1.45}
+.iosbar button{margin-left:auto;color:var(--brand);opacity:.65;font-size:22px;line-height:1;
+               padding:0 4px;flex:0 0 auto}
+</style>
+
+<style>
+/* ---- sheet, toast ---- */
+.scrim{position:absolute;inset:0;background:rgba(10,8,6,.5);opacity:0;pointer-events:none;
+       transition:opacity .22s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--surface);
+       border-radius:24px 24px 0 0;border-top:1px solid var(--line);max-height:94%;
+       overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+       transform:translateY(103%);transition:transform .26s cubic-bezier(.22,.9,.3,1);
+       padding:0 16px calc(22px + env(safe-area-inset-bottom))}
+.sheet.on{transform:translateY(0)}
+.grab{position:sticky;top:0;background:var(--surface);padding:12px 0 8px;
+      display:flex;align-items:center;justify-content:center;z-index:2}
+.grab i{width:44px;height:5px;border-radius:99px;background:var(--surface-3);display:block}
+.grab button{position:absolute;right:0;top:8px;width:38px;height:38px;border-radius:50%;
+             background:var(--surface-2);color:var(--ink-2);font-size:20px;line-height:1;
+             display:grid;place-items:center}
+.toast{position:absolute;left:14px;right:14px;top:14px;z-index:60;background:var(--ink);color:var(--bg);
+       border-radius:15px;padding:14px 15px;box-shadow:var(--shadow);transform:translateY(-160%);
+       transition:transform .28s cubic-bezier(.22,.9,.3,1);font-size:14.5px;font-weight:600;line-height:1.4}
+.toast.on{transform:translateY(0)}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:700;text-align:right}
+.note{padding:14px;border-radius:13px;background:var(--surface-2);font-size:14px;color:var(--ink-2);line-height:1.55}
+.note b{color:var(--ink)}
+.stepper{display:flex;border:1px solid var(--line);border-radius:13px;overflow:hidden;width:fit-content}
+.stepper button{width:50px;height:50px;background:var(--surface-2);font-size:22px;font-weight:700;color:var(--ink)}
+.stepper button:active{background:var(--surface-3)}
+.stepper span{width:54px;display:grid;place-items:center;font-weight:700;font-family:var(--display);font-size:17px}
+.tick{width:62px;height:62px;border-radius:50%;background:var(--brand-soft);color:var(--brand);
+      display:grid;place-items:center;margin:6px auto 12px}
+.tick svg{width:32px;height:32px}
+.pick{width:100%;text-align:left;padding:17px;margin-bottom:11px;background:var(--surface);
+      border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);transition:transform .11s}
+.pick:active{transform:scale(.985)}
+.pick h3{font-size:17.5px;margin-top:10px}
+.pick p{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const SUPABASE_URL  = window.HAMRAH_URL  || "";
-const SUPABASE_ANON = window.HAMRAH_KEY  || "";
-const CONFIGURED = SUPABASE_URL.indexOf("supabase.co") > -1;
-const db = CONFIGURED ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
+var SUPABASE_URL = window.HAMRAH_URL || "", SUPABASE_ANON = window.HAMRAH_KEY || "";
+var CONFIGURED = SUPABASE_URL.indexOf("supabase.co") > -1 && SUPABASE_ANON.indexOf("PASTE") === -1 && SUPABASE_ANON.length > 20;
+var db = CONFIGURED ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
 
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const rs=n=>'Rs '+Number(n).toLocaleString('en-PK');
-const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-const catName=c=>c==='food'?'Food run':'Ride';
-function left(ms){ if(ms<=0) return 'closing'; const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
-  return h>0? h+'h '+m+'m left' : m+'m left'; }
-const waLink=(phone,text)=>{
-  let p=String(phone).replace(/[^0-9]/g,'');
-  if(p.startsWith('0')) p='92'+p.slice(1);
-  if(!p.startsWith('92')) p='92'+p;
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function rs(n){ return 'Rs '+Number(n).toLocaleString('en-PK'); }
+function initials(n){ return String(n).trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase(); }
+function catName(c){ return c==='food' ? 'Food run' : 'Ride'; }
+function left(ms){
+  if(ms<=0) return 'closing now';
+  var h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000);
+  return h>0 ? h+'h '+m+'m left' : m+'m left';
+}
+function waLink(phone,text){
+  var p=String(phone).replace(/[^0-9]/g,'');
+  if(p.charAt(0)==='0') p='92'+p.slice(1);
+  if(p.indexOf('92')!==0) p='92'+p;
   return 'https://wa.me/'+p+(text?'?text='+encodeURIComponent(text):'');
-};
-const MINE_KEY='hamrah.mine.v1';
-function mine(){ try{return JSON.parse(localStorage.getItem(MINE_KEY)||'[]')}catch(e){return[]} }
-function remember(o){ try{ const a=mine(); a.unshift(o); localStorage.setItem(MINE_KEY,JSON.stringify(a.slice(0,30))); }catch(e){} }
+}
+var MINE='hamrah.mine.v1', HID='hamrah.ioshint.v1';
+function mine(){ try{ return JSON.parse(localStorage.getItem(MINE)||'[]'); }catch(e){ return []; } }
+function remember(o){ try{ var a=mine(); a.unshift(o); localStorage.setItem(MINE,JSON.stringify(a.slice(0,40))); }catch(e){} }
+function hintOff(){ try{ return localStorage.getItem(HID)==='1'; }catch(e){ return false; } }
+var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+var standalone = window.navigator.standalone === true ||
+                 (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
-let TAB='board', FILTER='all', ADS=[], ERR='', openAdId=null, qty=1, LOADING=true;
+var TAB='board', FILTER='all', ADS=[], ERR='', FIRST=true, openAdId=null, qty=1;
 
-/* ---------------- data ---------------- */
-async function loadBoard(){
-  if(!CONFIGURED){ LOADING=false; return; }
-  LOADING=true; render();
-  const {data,error}=await db.from('ads_public').select('*');
-  LOADING=false;
-  if(error){ ERR='Could not load the board: '+error.message; ADS=[]; }
-  else { ERR=''; ADS=data||[]; }
-  render();
+/* ---------- data ---------- */
+function loadBoard(showSpin){
+  if(!CONFIGURED){ FIRST=false; render(); return Promise.resolve(); }
+  var btn=$('#refresh'); if(showSpin&&btn) btn.classList.add('spin');
+  return db.from('ads_public').select('*').then(function(r){
+    if(btn) btn.classList.remove('spin');
+    if(r.error){ ERR='Could not reach the board. Check your connection and tap refresh.'; }
+    else {
+      ERR='';
+      var next=r.data||[];
+      // only repaint when something actually changed, so the list
+      // never jumps under a thumb mid-scroll
+      if(JSON.stringify(next)===JSON.stringify(ADS) && !FIRST) return;
+      ADS=next;
+    }
+    FIRST=false; render(true);
+  });
 }
 
-/* ---------------- board ---------------- */
+/* ---------- board ---------- */
 function adCard(a){
-  const rem=a.capacity-a.taken, full=rem<=0, pct=Math.round(a.taken/a.capacity*100);
-  const exp=new Date(a.expires_at).getTime();
-  return `<button class="ad ${full?'full':''}" data-ad="${a.id}">
-    <div class="top">
-      <div><span class="pill ${a.category}">${catName(a.category)}</span>
-        <h3>${esc(a.title)}</h3><div class="where">${esc(a.pickup)}</div></div>
-      <div class="right"><div class="fee nums">${rs(a.fee)}</div>
-        <div class="feelab">${a.category==='food'?'per order':'per seat'}</div></div>
-    </div>
-    <div class="mid"><span>🕒 <b>${esc(a.leaves)}</b></span><span>·</span>
-      <span class="nums" data-cd="${exp}">${left(exp-Date.now())}</span></div>
-    <div class="meter ${rem<=2?'low':''}"><span style="width:${pct}%"></span></div>
-    <div class="bot"><div class="avatar">${initials(a.host_name)}</div>
-      <div><div style="font-size:12.5px;font-weight:600">${esc(a.host_name)}${a.host_batch?' · '+esc(a.host_batch):''}</div>
-      <div class="tiny" style="color:var(--ink-3)">Posted ${esc(a.host_batch||'on campus')}</div></div>
-      <div class="cta">${full?'Full':(rem+' of '+a.capacity+' left →')}</div></div>
-  </button>`;
+  var rem=a.capacity-a.taken, full=rem<=0, pct=Math.round(a.taken/a.capacity*100);
+  var exp=new Date(a.expires_at).getTime();
+  return '<button class="ad '+(full?'full':'')+'" data-ad="'+a.id+'">'
+   +'<div class="top"><div><span class="pill '+a.category+'">'+catName(a.category)+'</span>'
+   +'<h3>'+esc(a.title)+'</h3><div class="where">'+esc(a.pickup)+'</div></div>'
+   +'<div class="right"><div class="fee nums">'+rs(a.fee)+'</div>'
+   +'<div class="feelab">'+(a.category==='food'?'per order':'per seat')+'</div></div></div>'
+   +'<div class="mid"><span><b>'+esc(a.leaves)+'</b></span><span>·</span>'
+   +'<span class="nums" data-cd="'+exp+'">'+left(exp-Date.now())+'</span></div>'
+   +'<div class="meter '+(rem<=2?'low':'')+'"><span style="width:'+pct+'%"></span></div>'
+   +'<div class="bot"><div class="avatar">'+initials(a.host_name)+'</div>'
+   +'<div><div class="nm">'+esc(a.host_name)+'</div>'
+   +'<div class="sub">'+(a.host_batch?esc(a.host_batch)+' · ':'')+'GIKI</div></div>'
+   +'<div class="cta">'+(full?'Full':(rem+' of '+a.capacity+'<br>left →'))+'</div></div></button>';
 }
 function viewBoard(){
-  if(!CONFIGURED) return `<div class="cfgwarn"><b>Almost there.</b><br>
-    Open <code>index.html</code>, paste your Supabase project URL and anon key into the two lines at the top of the script, save, and reload. Everything else is already wired up.</div>`;
-  const list=ADS.filter(a=>FILTER==='all'||a.category===FILTER);
-  const open=ADS.filter(a=>a.capacity-a.taken>0).length;
-  return `<div class="hero"><h1>What's going out today?</h1>
-    <p>${LOADING?'Loading the board…':(open+' open '+(open===1?'run':'runs')+' right now. Booking is free — you only pay the person going.')}</p></div>
-    ${ERR?`<div class="alert">${esc(ERR)}</div>`:''}
-    <div class="filterbar">
-      <button class="chip" data-f="all" aria-pressed="${FILTER==='all'}">All</button>
-      <button class="chip" data-f="food" aria-pressed="${FILTER==='food'}">Food runs</button>
-      <button class="chip" data-f="ride" aria-pressed="${FILTER==='ride'}">Rides &amp; carpool</button>
-    </div>
-    <div class="adlist">${
-      LOADING?'<div class="skel"></div><div class="skel"></div><div class="skel"></div>'
-      :(list.map(adCard).join('')||`<div class="empty">Nothing open${FILTER!=='all'?' in this category':''} yet.<br><b>Post the first one</b> — then share it to your WhatsApp group.</div>`)
-    }</div>
-    <div class="foot">Ads close themselves when they fill up or when the slot ends.<br>Free to post while we're getting started.</div>`;
+  if(!CONFIGURED) return '<div class="alert" style="background:var(--food-soft);color:var(--food)">'
+    +'<b>Settings missing.</b><br>Open <code>config.js</code> and paste your Supabase publishable key into line 10.</div>';
+  var list=ADS.filter(function(a){ return FILTER==='all'||a.category===FILTER; });
+  var open=ADS.filter(function(a){ return a.capacity-a.taken>0; }).length;
+  return '<div class="hero"><h1>What’s going out today?</h1><p>'
+   +(FIRST?'Loading the board…'
+     :(open===0?'Nothing open right now — post the first run.'
+       :open+' open '+(open===1?'run':'runs')+'. Booking is free; you pay the person going.'))
+   +'</p></div>'
+   +(ERR?'<div class="alert">'+esc(ERR)+'</div>':'')
+   +((isIOS && !standalone && !hintOff())
+     ? '<div class="iosbar" id="iosbar">Tap the share button below, then <b>Add to Home Screen</b> — it opens like a real app.<button id="ioshide" aria-label="Dismiss">×</button></div>' : '')
+   +'<div class="filterbar">'
+   +'<button class="chip" data-f="all" aria-pressed="'+(FILTER==='all')+'">All</button>'
+   +'<button class="chip" data-f="food" aria-pressed="'+(FILTER==='food')+'">Food runs</button>'
+   +'<button class="chip" data-f="ride" aria-pressed="'+(FILTER==='ride')+'">Rides</button></div>'
+   +'<div class="adlist">'
+   +(FIRST?'<div class="boot"></div><div class="boot"></div><div class="boot"></div>'
+     :(list.length?list.map(adCard).join('')
+       :'<div class="empty"><b>Nothing open'+(FILTER!=='all'?' here':'')+' yet</b>'
+        +'Post a run, then send the link to your WhatsApp group. That is how it fills up.</div>'))
+   +'</div><div class="foot">Ads close themselves when they fill or when the slot ends.</div>';
 }
 
-/* ---------------- ad detail + booking ---------------- */
+/* ---------- ad detail + booking ---------- */
 function openAd(id){
-  const a=ADS.find(x=>x.id===id); if(!a) return;
-  openAdId=id; qty=1; sheet(sheetAd(a)); show();
+  var a=null; for(var i=0;i<ADS.length;i++) if(ADS[i].id===id) a=ADS[i];
+  if(!a) return;
+  openAdId=id; qty=1; setSheet(sheetAd(a)); showSheet();
 }
 function sheetAd(a){
-  const rem=a.capacity-a.taken, full=rem<=0, exp=new Date(a.expires_at).getTime();
-  return `<div class="grab"><i></i></div>
-  <span class="pill ${a.category}">${catName(a.category)}</span>
-  <h2 style="font-size:21px;margin:9px 0 3px">${esc(a.title)}</h2>
-  <div class="muted tiny">${esc(a.pickup)}</div>
-  <div class="row" style="margin:14px 0 12px"><div class="avatar">${initials(a.host_name)}</div>
-    <div><div style="font-weight:700;font-size:14px">${esc(a.host_name)}${a.host_batch?' · '+esc(a.host_batch):''}</div>
-    <div class="tiny muted">Number shared once you book</div></div></div>
-  <div class="card" style="padding:4px 13px;margin-bottom:12px">
-    <div class="kv"><span class="muted">Leaves</span><b>${esc(a.leaves)}</b></div>
-    <div class="kv"><span class="muted">${a.category==='food'?'Orders':'Seats'}</span><b class="nums">${a.taken} of ${a.capacity} taken</b></div>
-    <div class="kv"><span class="muted">Ad closes</span><b class="nums" data-cd="${exp}">${left(exp-Date.now())}</b></div>
-    <div class="kv"><span class="muted">${a.category==='food'?'Charge per order':'Fare per seat'}</span><b class="nums">${rs(a.fee)}</b></div>
-  </div>
-  ${a.notes?`<div class="note" style="margin-bottom:14px"><b style="color:var(--ink)">From ${esc(String(a.host_name).split(' ')[0])}:</b> ${esc(a.notes)}</div>`:''}
-  ${full?`<button class="btn" disabled>Full — no spots left</button>`:`
-    <div id="bookerr"></div>
-    <div class="row" style="margin-bottom:12px">
-      <div><div class="tiny muted" style="font-weight:700">How many ${a.category==='food'?'orders':'seats'}?</div>
-      <div class="tiny muted">Up to ${rem} available</div></div>
-      <div class="stepper" style="margin-left:auto">
-        <button data-q="-1" aria-label="Fewer">−</button><span class="nums" id="qv">1</span><button data-q="1" aria-label="More">+</button></div>
-    </div>
-    <label class="field"><span>Your name</span><input id="bn" maxlength="40" placeholder="Ahmed Raza"></label>
-    <label class="field"><span>Your WhatsApp number</span><input id="bp" inputmode="tel" maxlength="18" placeholder="0300 1234567"></label>
-    <button class="btn" id="dobook">Book <span id="ql">1</span> · pay <span class="nums" id="qt">${rs(a.fee)}</span> to ${esc(String(a.host_name).split(' ')[0])}</button>
-    <p class="tiny muted" style="text-align:center;margin:9px 0 0">Hamrah takes nothing from you. You pay ${esc(String(a.host_name).split(' ')[0])} directly.</p>`}`;
+  var rem=a.capacity-a.taken, full=rem<=0, exp=new Date(a.expires_at).getTime();
+  var first=String(a.host_name).split(' ')[0];
+  return grab()
+   +'<span class="pill '+a.category+'">'+catName(a.category)+'</span>'
+   +'<h2 style="font-size:23px;margin:11px 0 4px">'+esc(a.title)+'</h2>'
+   +'<div class="muted tiny">'+esc(a.pickup)+'</div>'
+   +'<div class="row" style="margin:17px 0 14px"><div class="avatar">'+initials(a.host_name)+'</div>'
+   +'<div><div style="font-weight:700;font-size:15.5px">'+esc(a.host_name)
+   +(a.host_batch?' · '+esc(a.host_batch):'')+'</div>'
+   +'<div class="tiny muted">Number shared once you book</div></div></div>'
+   +'<div class="card" style="padding:4px 15px;margin-bottom:14px">'
+   +'<div class="kv"><span class="muted">Leaves</span><b>'+esc(a.leaves)+'</b></div>'
+   +'<div class="kv"><span class="muted">'+(a.category==='food'?'Orders':'Seats')+'</span>'
+   +'<b class="nums">'+a.taken+' of '+a.capacity+' taken</b></div>'
+   +'<div class="kv"><span class="muted">Closes</span><b class="nums" data-cd="'+exp+'">'+left(exp-Date.now())+'</b></div>'
+   +'<div class="kv"><span class="muted">'+(a.category==='food'?'Per order':'Per seat')+'</span>'
+   +'<b class="nums">'+rs(a.fee)+'</b></div></div>'
+   +(a.notes?'<div class="note" style="margin-bottom:16px"><b>'+esc(first)+':</b> '+esc(a.notes)+'</div>':'')
+   +(full?'<button class="btn" disabled>Full — no spots left</button>'
+    :'<div id="bookerr"></div>'
+     +'<div class="row" style="margin-bottom:15px"><div>'
+     +'<div style="font-weight:700;font-size:15px">How many '+(a.category==='food'?'orders':'seats')+'?</div>'
+     +'<div class="tiny muted">Up to '+rem+' available</div></div>'
+     +'<div class="stepper" style="margin-left:auto">'
+     +'<button data-q="-1" aria-label="Fewer">−</button><span class="nums" id="qv">1</span>'
+     +'<button data-q="1" aria-label="More">+</button></div></div>'
+     +'<label class="field"><span>Your name</span>'
+     +'<input id="bn" maxlength="40" autocomplete="name" enterkeyhint="next" placeholder="Ali Raza"></label>'
+     +'<label class="field"><span>Your WhatsApp number</span>'
+     +'<input id="bp" inputmode="tel" autocomplete="tel" enterkeyhint="done" maxlength="18" placeholder="0300 1234567"></label>'
+     +'<button class="btn" id="dobook">Book <span id="ql">1</span> · '
+     +'<span class="nums" id="qt">'+rs(a.fee)+'</span> to '+esc(first)+'</button>'
+     +'<p class="tiny muted" style="text-align:center;margin:11px 0 0">Hamrah takes nothing. You pay '+esc(first)+' directly.</p>');
 }
-async function doBook(){
-  const a=ADS.find(x=>x.id===openAdId); if(!a) return;
-  const name=$('#bn').value.trim(), phone=$('#bp').value.trim();
-  const bad=m=>{ $('#bookerr').innerHTML=`<div class="alert" style="margin:0 0 12px">${esc(m)}</div>`; };
+function doBook(){
+  var a=null; for(var i=0;i<ADS.length;i++) if(ADS[i].id===openAdId) a=ADS[i];
+  if(!a) return;
+  var name=$('#bn').value.trim(), phone=$('#bp').value.trim();
+  function bad(m){ $('#bookerr').innerHTML='<div class="alert" style="margin:0 0 14px">'+esc(m)+'</div>'; }
   if(name.length<2) return bad('Please enter your name.');
-  if(!/^[0-9+ ]{10,18}$/.test(phone)) return bad('Enter a valid phone number, digits only.');
-  const b=$('#dobook'); b.disabled=true; b.textContent='Booking…';
-  const {data,error}=await db.rpc('book_ad',{p_ad_id:a.id,p_qty:qty,p_booker_name:name,p_booker_phone:phone});
-  if(error){ b.disabled=false; b.textContent='Try again'; return bad(error.message); }
-  const host=(data&&data[0])||{};
-  const msg=`Hi ${host.host_name||''}, I booked ${qty} ${a.category==='food'?'order':'seat'}${qty>1?'s':''} on your "${a.title}" post on Hamrah. This is ${name}.`;
-  sheet(`<div class="grab"><i></i></div>
-    <div style="text-align:center;padding:10px 0 4px">
-      <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5 10 18 20 6"/></svg></div>
-      <h2 style="font-size:20px">You're in</h2>
-      <p class="muted tiny" style="margin:6px 20px 0">Message ${esc(String(host.host_name||'').split(' ')[0])} now to confirm — nothing is reserved until you do.</p></div>
-    <div class="card" style="padding:4px 13px;margin:14px 0 12px">
-      <div class="kv"><span class="muted">${a.category==='food'?'Orders':'Seats'}</span><b class="nums">${qty}</b></div>
-      <div class="kv"><span class="muted">You pay</span><b class="nums">${rs(a.fee*qty)}</b></div>
-      <div class="kv"><span class="muted">WhatsApp</span><b class="nums">${esc(host.host_phone||'')}</b></div></div>
-    <a class="btn wa" href="${waLink(host.host_phone,msg)}" target="_blank" rel="noopener">Open WhatsApp</a>
-    <button class="btn ghost" style="margin-top:9px" data-close>Done</button>`);
-  loadBoard();
+  if(!/^[0-9+ ]{10,18}$/.test(phone)) return bad('Enter a valid phone number — digits only.');
+  var b=$('#dobook'); b.disabled=true; b.textContent='Booking…';
+  db.rpc('book_ad',{p_ad_id:a.id,p_qty:qty,p_booker_name:name,p_booker_phone:phone}).then(function(r){
+    if(r.error){ b.disabled=false; b.textContent='Try again'; return bad(r.error.message); }
+    var h=(r.data&&r.data[0])||{}, hf=String(h.host_name||'').split(' ')[0];
+    var msg='Hi '+(h.host_name||'')+', I booked '+qty+' '+(a.category==='food'?'order':'seat')
+            +(qty>1?'s':'')+' on your "'+a.title+'" post on Hamrah. This is '+name+'.';
+    setSheet(grab()
+     +'<div style="text-align:center;padding:12px 0 4px">'
+     +'<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5 10 18 20 6"/></svg></div>'
+     +'<h2 style="font-size:22px">You’re in</h2>'
+     +'<p class="muted tiny" style="margin:8px 18px 0">Message '+esc(hf)+' now to confirm. Nothing is held until you do.</p></div>'
+     +'<div class="card" style="padding:4px 15px;margin:17px 0 14px">'
+     +'<div class="kv"><span class="muted">'+(a.category==='food'?'Orders':'Seats')+'</span><b class="nums">'+qty+'</b></div>'
+     +'<div class="kv"><span class="muted">You pay</span><b class="nums">'+rs(a.fee*qty)+'</b></div>'
+     +'<div class="kv"><span class="muted">WhatsApp</span><b class="nums">'+esc(h.host_phone||'')+'</b></div></div>'
+     +'<a class="btn wa" href="'+waLink(h.host_phone,msg)+'" target="_blank" rel="noopener">Message '+esc(hf)+' on WhatsApp</a>'
+     +'<button class="btn ghost" style="margin-top:11px" data-close>Done</button>');
+    loadBoard();
+  });
 }
 
-/* ---------------- post ---------------- */
-let P={cat:null,hours:6};
+/* ---------- post ---------- */
+var P={cat:null,hours:6};
 function viewPost(){
   if(!CONFIGURED) return viewBoard();
-  if(!P.cat) return `<div class="pad"><h1 style="font-size:21px">Post a run</h1>
-    <p class="muted tiny" style="margin:5px 0 16px">Takes about a minute. Your ad closes itself when it fills or when your slot ends.</p>
-    <button class="card" style="width:100%;text-align:left;padding:14px;margin-bottom:9px" data-cat="food">
-      <div class="row"><span class="pill food">Food run</span></div>
-      <div style="font-weight:700;font-family:var(--display);font-size:16px;margin-top:8px">I'm going out, taking orders</div>
-      <div class="tiny muted">KFC, McDonald's, Topi, Swabi — anywhere</div></button>
-    <button class="card" style="width:100%;text-align:left;padding:14px" data-cat="ride">
-      <div class="row"><span class="pill ride">Ride</span></div>
-      <div style="font-weight:700;font-family:var(--display);font-size:16px;margin-top:8px">I have empty seats</div>
-      <div class="tiny muted">Islamabad, Peshawar, Mardan, Swabi</div></button>
-    <div class="note" style="margin-top:14px">Free while we're getting started. Posting fees come later, once enough people are using it.</div></div>`;
-  const food=P.cat==='food';
-  return `<div class="pad">
-    <button class="chip" data-cat="" style="margin-bottom:12px">← Change type</button>
-    <h1 style="font-size:21px">${catName(P.cat)}</h1>
-    <div id="posterr" style="margin-top:10px"></div>
-    <div style="margin-top:12px">
-    <label class="field"><span>${food?'Where are you going?':'Route'}</span><input id="f-title" maxlength="80" placeholder="${food?'KFC Mardan':'GIKI → Islamabad'}"></label>
-    <label class="field"><span>${food?'Where you hand over':'Pickup and drop points'}</span><input id="f-pickup" maxlength="120" placeholder="${food?'Hostel 7 gate':'Main gate, drop at Faizabad'}"></label>
-    <label class="field"><span>Leaving when?</span><input id="f-leaves" maxlength="60" placeholder="Today, 6:30 pm"></label>
-    <div class="row" style="gap:10px;align-items:flex-start">
-      <label class="field" style="flex:1"><span>${food?'Your charge / order (Rs)':'Fare / seat (Rs)'}</span><input id="f-fee" type="number" inputmode="numeric" min="0" placeholder="${food?'120':'900'}"></label>
-      <label class="field" style="flex:1"><span>${food?'Max orders':'Seats free'}</span><input id="f-cap" type="number" inputmode="numeric" min="1" max="30" value="${food?'8':'3'}"></label>
-    </div>
-    <label class="field"><span>Anything they should know?</span><textarea id="f-notes" maxlength="400" placeholder="${food?'Combos only, cash when I hand over.':'One bag each, leaving sharp.'}"></textarea></label>
-    <div class="sectitle">How long should it stay up?</div>
-    <div class="chips" style="margin-bottom:16px">${[2,4,6,12,24].map(h=>`<button class="chip" data-h="${h}" aria-pressed="${P.hours===h}">${h}h</button>`).join('')}</div>
-    <div class="sectitle">You</div>
-    <label class="field"><span>Your name</span><input id="f-name" maxlength="40" placeholder="Haider Shah"></label>
-    <div class="row" style="gap:10px;align-items:flex-start">
-      <label class="field" style="flex:0 0 108px"><span>Batch</span><input id="f-batch" maxlength="16" placeholder="ES'29"></label>
-      <label class="field" style="flex:1"><span>WhatsApp number</span><input id="f-phone" inputmode="tel" maxlength="18" placeholder="0300 1234567"></label>
-    </div>
-    <button class="btn" id="dopost">Put it on the board</button>
-    <p class="tiny muted" style="text-align:center;margin:9px 0 0">Your number stays hidden until someone books.</p>
-    <div class="foot">Posting something you don't intend to do gets you removed from the board.</div></div></div>`;
+  if(!P.cat) return '<div class="pad"><h1 style="font-size:23px">Post a run</h1>'
+   +'<p class="muted tiny" style="margin:7px 0 20px">Takes a minute. It closes itself when it fills or when your slot ends.</p>'
+   +'<button class="pick" data-cat="food"><span class="pill food">Food run</span>'
+   +'<h3>I’m going out, taking orders</h3><p>KFC, McDonald’s, Topi, Swabi — anywhere</p></button>'
+   +'<button class="pick" data-cat="ride"><span class="pill ride">Ride</span>'
+   +'<h3>I have empty seats</h3><p>Islamabad, Peshawar, Mardan, Swabi</p></button>'
+   +'<div class="note" style="margin-top:16px">Free while we’re getting started.</div></div>';
+  var food=P.cat==='food';
+  return '<div class="pad">'
+   +'<button class="chip" data-cat="" style="margin-bottom:14px">← Change type</button>'
+   +'<h1 style="font-size:23px">'+catName(P.cat)+'</h1>'
+   +'<div id="posterr" style="margin-top:12px"></div><div style="margin-top:16px">'
+   +'<label class="field"><span>'+(food?'Where are you going?':'Route')+'</span>'
+   +'<input id="f-title" maxlength="80" enterkeyhint="next" placeholder="'+(food?'KFC Mardan':'GIKI → Islamabad')+'"></label>'
+   +'<label class="field"><span>'+(food?'Where you hand over':'Pickup and drop')+'</span>'
+   +'<input id="f-pickup" maxlength="120" enterkeyhint="next" placeholder="'+(food?'Hostel 7 gate':'Main gate, drop at Faizabad')+'"></label>'
+   +'<label class="field"><span>Leaving when?</span>'
+   +'<input id="f-leaves" maxlength="60" enterkeyhint="next" placeholder="Today, 6:30 pm"></label>'
+   +'<div class="row" style="gap:12px;align-items:flex-start">'
+   +'<label class="field" style="flex:1"><span>'+(food?'Charge / order':'Fare / seat')+' (Rs)</span>'
+   +'<input id="f-fee" type="number" inputmode="numeric" min="0" placeholder="'+(food?'120':'900')+'"></label>'
+   +'<label class="field" style="flex:1"><span>'+(food?'Max orders':'Seats free')+'</span>'
+   +'<input id="f-cap" type="number" inputmode="numeric" min="1" max="30" value="'+(food?8:3)+'"></label></div>'
+   +'<label class="field"><span>Anything they should know?</span>'
+   +'<textarea id="f-notes" maxlength="400" placeholder="'+(food?'Combos only. Cash when I hand over.':'One bag each. Leaving sharp.')+'"></textarea></label>'
+   +'<div class="sectitle">How long should it stay up?</div><div class="chips" style="margin-bottom:20px">'
+   +[2,4,6,12,24].map(function(h){ return '<button class="chip" data-h="'+h+'" aria-pressed="'+(P.hours===h)+'">'+h+'h</button>'; }).join('')
+   +'</div><div class="sectitle">You</div>'
+   +'<label class="field"><span>Your name</span>'
+   +'<input id="f-name" maxlength="40" autocomplete="name" placeholder="Ali Raza"></label>'
+   +'<div class="row" style="gap:12px;align-items:flex-start">'
+   +'<label class="field" style="flex:0 0 120px"><span>Batch</span>'
+   +'<input id="f-batch" maxlength="16" placeholder="ES’29"></label>'
+   +'<label class="field" style="flex:1"><span>WhatsApp number</span>'
+   +'<input id="f-phone" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="0300 1234567"></label></div>'
+   +'<button class="btn" id="dopost">Put it on the board</button>'
+   +'<p class="tiny muted" style="text-align:center;margin:11px 0 0">Your number stays hidden until someone books.</p>'
+   +'<div class="foot">Posting a run you don’t intend to do gets you removed from the board.</div></div></div>';
 }
-async function doPost(){
-  const g=id=>$('#'+id).value.trim();
-  const bad=m=>{ $('#posterr').innerHTML=`<div class="alert" style="margin:0">${esc(m)}</div>`; $('#view').scrollTop=0; };
-  const title=g('f-title'), pickup=g('f-pickup'), leaves=g('f-leaves'),
-        fee=+g('f-fee'), cap=+g('f-cap'), name=g('f-name'), phone=g('f-phone');
-  if(title.length<3)  return bad('Give it a title people will recognise.');
+function doPost(){
+  function g(id){ return $('#'+id).value.trim(); }
+  function bad(m){ $('#posterr').innerHTML='<div class="alert" style="margin:0">'+esc(m)+'</div>'; $('#view').scrollTop=0; }
+  var title=g('f-title'), pickup=g('f-pickup'), leaves=g('f-leaves'),
+      fee=+g('f-fee'), cap=+g('f-cap'), name=g('f-name'), phone=g('f-phone');
+  if(title.length<3) return bad('Give it a title people will recognise.');
   if(pickup.length<3) return bad('Say where you hand over or pick up.');
   if(leaves.length<3) return bad('Say when you are leaving.');
-  if(!(fee>=0))       return bad('Enter the amount you are charging. Put 0 if free.');
+  if(!(fee>=0)) return bad('Enter what you are charging. Put 0 if it is free.');
   if(!(cap>=1&&cap<=30)) return bad('Capacity must be between 1 and 30.');
-  if(name.length<2)   return bad('Enter your name.');
+  if(name.length<2) return bad('Enter your name.');
   if(!/^[0-9+ ]{10,18}$/.test(phone)) return bad('Enter a valid WhatsApp number.');
-  const b=$('#dopost'); b.disabled=true; b.textContent='Posting…';
-  const {data,error}=await db.rpc('create_ad',{
-    p_category:P.cat,p_title:title,p_pickup:pickup,p_leaves:leaves,p_notes:g('f-notes'),
-    p_fee:fee,p_capacity:cap,p_host_name:name,p_host_batch:g('f-batch'),
-    p_host_phone:phone,p_hours:P.hours});
-  if(error){ b.disabled=false; b.textContent='Try again'; return bad(error.message); }
-  const r=(data&&data[0])||{};
-  remember({id:r.id,token:r.manage_token,title,cat:P.cat,at:Date.now()});
-  const share=`${title} — ${leaves}. ${P.cat==='food'?'Taking orders':'Seats free'}, ${rs(fee)} ${P.cat==='food'?'per order':'per seat'}. Book here: ${location.origin+location.pathname}`;
-  P={cat:null,hours:6}; TAB='board'; await loadBoard();
-  sheet(`<div class="grab"><i></i></div>
-    <div style="text-align:center;padding:10px 0 4px">
-      <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5 10 18 20 6"/></svg></div>
-      <h2 style="font-size:20px">It's live</h2>
-      <p class="muted tiny" style="margin:6px 20px 0">Now send it to your WhatsApp groups — that's what fills it up.</p></div>
-    <a class="btn wa" style="margin-top:12px" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Share to WhatsApp</a>
-    <button class="btn ghost" style="margin-top:9px" data-close>Done</button>
-    <p class="tiny muted" style="text-align:center;margin:10px 0 0">Find it again under <b>My ads</b> to see who booked.</p>`);
-  show();
+  var b=$('#dopost'); b.disabled=true; b.textContent='Posting…';
+  db.rpc('create_ad',{p_category:P.cat,p_title:title,p_pickup:pickup,p_leaves:leaves,
+    p_notes:g('f-notes'),p_fee:fee,p_capacity:cap,p_host_name:name,
+    p_host_batch:g('f-batch'),p_host_phone:phone,p_hours:P.hours}).then(function(r){
+    if(r.error){ b.disabled=false; b.textContent='Try again'; return bad(r.error.message); }
+    var x=(r.data&&r.data[0])||{};
+    remember({id:x.id,token:x.manage_token,title:title,cat:P.cat,at:Date.now()});
+    var share=title+' — '+leaves+'. '+(P.cat==='food'?'Taking orders':'Seats free')
+      +', '+rs(fee)+' '+(P.cat==='food'?'per order':'per seat')+'. Book here: '+location.origin+location.pathname;
+    P={cat:null,hours:6}; TAB='board'; FIRST=false;
+    loadBoard();
+    setSheet(grab()
+     +'<div style="text-align:center;padding:12px 0 4px">'
+     +'<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5 10 18 20 6"/></svg></div>'
+     +'<h2 style="font-size:22px">It’s live</h2>'
+     +'<p class="muted tiny" style="margin:8px 18px 0">Now send it to your WhatsApp groups. That is what fills it.</p></div>'
+     +'<a class="btn wa" style="margin-top:16px" href="https://wa.me/?text='+encodeURIComponent(share)+'" target="_blank" rel="noopener">Share to WhatsApp</a>'
+     +'<button class="btn ghost" style="margin-top:11px" data-close>Done</button>'
+     +'<p class="tiny muted" style="text-align:center;margin:12px 0 0">Find it under <b>My ads</b> to see who booked.</p>');
+    showSheet();
+  });
 }
 
-/* ---------------- my ads ---------------- */
+/* ---------- my ads ---------- */
 function viewMine(){
-  const m=mine();
-  return `<div class="pad"><h1 style="font-size:21px">My ads</h1>
-  <p class="muted tiny" style="margin:5px 0 14px">Saved on this phone only. Clearing your browser data loses the list.</p>
-  ${m.length?`<div style="display:flex;flex-direction:column;gap:9px">${m.map(x=>`
-    <div class="card" style="padding:13px 14px">
-      <div class="row"><span class="pill ${x.cat}">${catName(x.cat)}</span>
-        <div class="tiny muted" style="margin-left:auto">${new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div></div>
-      <div style="font-weight:700;font-size:15px;margin:7px 0 9px">${esc(x.title)}</div>
-      <div class="row" style="gap:8px">
-        <button class="btn ghost" style="padding:9px 12px;font-size:13px" data-bk="${x.id}" data-tk="${x.token}">Who booked</button>
-        <button class="btn ghost" style="padding:9px 12px;font-size:13px;color:var(--danger)" data-cl="${x.id}" data-tk="${x.token}">Close ad</button>
-      </div></div>`).join('')}</div>`
-  :`<div class="empty">You haven't posted anything yet.</div>`}
-  <div class="foot">Hamrah · GIKI<br>Built for the campus, not for profit (yet).</div></div>`;
+  var m=mine();
+  return '<div class="pad"><h1 style="font-size:23px">My ads</h1>'
+   +'<p class="muted tiny" style="margin:7px 0 16px">Saved on this phone. Clearing browser data loses this list, not the ads.</p>'
+   +(m.length? '<div style="display:flex;flex-direction:column;gap:12px">'+m.map(function(x){
+      return '<div class="card" style="padding:15px">'
+       +'<div class="row"><span class="pill '+x.cat+'">'+catName(x.cat)+'</span>'
+       +'<div class="tiny muted" style="margin-left:auto">'
+       +new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</div></div>'
+       +'<div style="font-weight:700;font-size:16.5px;margin:9px 0 12px">'+esc(x.title)+'</div>'
+       +'<div class="row" style="gap:10px">'
+       +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px" data-bk="'+x.id+'" data-tk="'+x.token+'">Who booked</button>'
+       +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cl="'+x.id+'" data-tk="'+x.token+'">Close</button>'
+       +'</div></div>'; }).join('')+'</div>'
+     : '<div class="empty"><b>Nothing posted yet</b>Your runs will show up here with a list of who booked.</div>')
+   +'<div class="foot">Hamrah · GIKI</div></div>';
 }
-async function showBookings(id,token){
-  sheet(`<div class="grab"><i></i></div><p class="muted tiny">Loading…</p>`); show();
-  const {data,error}=await db.rpc('ad_bookings',{p_ad_id:id,p_token:token});
-  if(error) return sheet(`<div class="grab"><i></i></div><div class="alert" style="margin:0">${esc(error.message)}</div>`);
-  sheet(`<div class="grab"><i></i></div><h2 style="font-size:19px;margin-bottom:4px">Who booked</h2>
-    <p class="muted tiny" style="margin-bottom:12px">${data.length} ${data.length===1?'person':'people'}. Message them if plans change.</p>
-    ${data.length?data.map(b=>`<div class="card" style="padding:11px 13px;margin-bottom:8px"><div class="row">
-      <div class="avatar">${initials(b.booker_name)}</div>
-      <div><div style="font-weight:700;font-size:14px">${esc(b.booker_name)}</div>
-      <div class="tiny muted nums">${esc(b.booker_phone)} · ${b.qty}×</div></div>
-      <a class="btn wa" style="margin-left:auto;width:auto;padding:8px 12px;font-size:13px" href="${waLink(b.booker_phone,'')}" target="_blank" rel="noopener">Chat</a>
-    </div></div>`).join(''):'<div class="empty">Nobody yet. Share the link again.</div>'}
-    <button class="btn ghost" style="margin-top:6px" data-close>Close</button>`);
+function showBookings(id,token){
+  setSheet(grab()+'<p class="muted tiny">Loading…</p>'); showSheet();
+  db.rpc('ad_bookings',{p_ad_id:id,p_token:token}).then(function(r){
+    if(r.error) return setSheet(grab()+'<div class="alert" style="margin:0">'+esc(r.error.message)+'</div>');
+    var d=r.data||[];
+    setSheet(grab()+'<h2 style="font-size:21px;margin-bottom:5px">Who booked</h2>'
+     +'<p class="muted tiny" style="margin-bottom:16px">'+d.length+' '+(d.length===1?'person':'people')+'. Message them if plans change.</p>'
+     +(d.length? d.map(function(b){
+        return '<div class="card" style="padding:13px 15px;margin-bottom:10px"><div class="row">'
+         +'<div class="avatar">'+initials(b.booker_name)+'</div>'
+         +'<div><div style="font-weight:700;font-size:15px">'+esc(b.booker_name)+'</div>'
+         +'<div class="tiny muted nums">'+esc(b.booker_phone)+' · '+b.qty+'×</div></div>'
+         +'<a class="btn wa" style="margin-left:auto;width:auto;padding:10px 15px;font-size:14.5px" href="'
+         +waLink(b.booker_phone,'')+'" target="_blank" rel="noopener">Chat</a></div></div>'; }).join('')
+      : '<div class="empty"><b>Nobody yet</b>Share the link again — most bookings come in the first hour.</div>')
+     +'<button class="btn ghost" style="margin-top:8px" data-close>Close</button>');
+  });
 }
 
-/* ---------------- shell ---------------- */
-function render(){
-  $('#view').innerHTML = TAB==='board'?viewBoard():TAB==='post'?viewPost():viewMine();
-  document.querySelectorAll('.tabbar button').forEach(b=>
-    b.dataset.tab===TAB?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+/* ---------- shell ---------- */
+function grab(){ return '<div class="grab"><i></i><button data-close aria-label="Close">×</button></div>'; }
+function render(keepScroll){
+  var v=$('#view'), pos=v.scrollTop;
+  v.innerHTML = TAB==='board'?viewBoard() : TAB==='post'?viewPost() : viewMine();
+  v.scrollTop = keepScroll ? pos : 0;
+  var tb=document.querySelectorAll('.tabbar button');
+  for(var i=0;i<tb.length;i++){
+    if(tb[i].getAttribute('data-tab')===TAB) tb[i].setAttribute('aria-current','page');
+    else tb[i].removeAttribute('aria-current');
+  }
 }
-const sheet=h=>{$('#sheet').innerHTML=h};
-const show=()=>{$('#sheet').classList.add('on');$('#scrim').classList.add('on')};
-const hide=()=>{$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')};
-let tt; function toast(m){ $('#toast').textContent=m; $('#toast').classList.add('on');
-  clearTimeout(tt); tt=setTimeout(()=>$('#toast').classList.remove('on'),3600); }
+function setSheet(h){ $('#sheet').innerHTML=h; }
+function showSheet(){ $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet').scrollTop=0; }
+function hideSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); openAdId=null; }
+var tt;
+function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on');
+  clearTimeout(tt); tt=setTimeout(function(){ t.classList.remove('on'); },3800); }
 
-document.addEventListener('click',async e=>{
-  const t=e.target;
-  const tab=t.closest('[data-tab]');  if(tab){ TAB=tab.dataset.tab; render(); $('#view').scrollTop=0; return; }
-  const f=t.closest('[data-f]');      if(f){ FILTER=f.dataset.f; render(); return; }
-  const ad=t.closest('[data-ad]');    if(ad){ openAd(ad.dataset.ad); return; }
-  if(t.closest('#scrim')||t.closest('[data-close]')){ hide(); return; }
-  const q=t.closest('[data-q]');
-  if(q){ const a=ADS.find(x=>x.id===openAdId); if(!a) return;
-    qty=Math.min(Math.max(1,qty+ +q.dataset.q), a.capacity-a.taken);
-    $('#qv').textContent=qty; $('#ql').textContent=qty; $('#qt').textContent=rs(a.fee*qty); return; }
+document.addEventListener('click',function(e){
+  var t=e.target, el;
+  if((el=t.closest('[data-tab]'))){ TAB=el.getAttribute('data-tab'); render(); return; }
+  if((el=t.closest('[data-f]'))){ FILTER=el.getAttribute('data-f'); render(); return; }
+  if(t.closest('#ioshide')){ try{ localStorage.setItem(HID,'1'); }catch(err){} render(true); return; }
+  if(t.closest('#refresh')){ loadBoard(true); return; }
+  if((el=t.closest('[data-ad]'))){ openAd(el.getAttribute('data-ad')); return; }
+  if(t.closest('#scrim')||t.closest('[data-close]')){ hideSheet(); return; }
+  if((el=t.closest('[data-q]'))){
+    var a=null; for(var i=0;i<ADS.length;i++) if(ADS[i].id===openAdId) a=ADS[i];
+    if(!a) return;
+    qty=Math.min(Math.max(1,qty+ +el.getAttribute('data-q')), a.capacity-a.taken);
+    $('#qv').textContent=qty; $('#ql').textContent=qty; $('#qt').textContent=rs(a.fee*qty); return;
+  }
   if(t.closest('#dobook')){ doBook(); return; }
-  const c=t.closest('[data-cat]');    if(c){ P.cat=c.dataset.cat||null; render(); $('#view').scrollTop=0; return; }
-  const h=t.closest('[data-h]');      if(h){ P.hours=+h.dataset.h; render(); return; }
+  if((el=t.closest('[data-cat]'))){ P.cat=el.getAttribute('data-cat')||null; render(); return; }
+  if((el=t.closest('[data-h]'))){ P.hours=+el.getAttribute('data-h'); render(true); return; }
   if(t.closest('#dopost')){ doPost(); return; }
-  const bk=t.closest('[data-bk]');    if(bk){ showBookings(bk.dataset.bk,bk.dataset.tk); return; }
-  const cl=t.closest('[data-cl]');
-  if(cl){ const {error}=await db.rpc('close_ad',{p_ad_id:cl.dataset.cl,p_token:cl.dataset.tk});
-    toast(error?error.message:'Ad closed.'); loadBoard(); return; }
+  if((el=t.closest('[data-bk]'))){ showBookings(el.getAttribute('data-bk'),el.getAttribute('data-tk')); return; }
+  if((el=t.closest('[data-cl]'))){
+    db.rpc('close_ad',{p_ad_id:el.getAttribute('data-cl'),p_token:el.getAttribute('data-tk')}).then(function(r){
+      toast(r.error?r.error.message:'Ad closed.'); loadBoard(); });
+    return;
+  }
 });
 
-setInterval(()=>document.querySelectorAll('[data-cd]').forEach(el=>{
-  el.textContent=left(+el.dataset.cd-Date.now()); }),30000);
-setInterval(()=>{ if(TAB==='board'&&!$('#sheet').classList.contains('on')) loadBoard(); },90000);
+setInterval(function(){
+  var n=document.querySelectorAll('[data-cd]');
+  for(var i=0;i<n.length;i++) n[i].textContent=left(+n[i].getAttribute('data-cd')-Date.now());
+},30000);
+setInterval(function(){
+  if(TAB==='board' && !$('#sheet').classList.contains('on') && !document.hidden) loadBoard();
+},60000);
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden && TAB==='board') loadBoard();
+});
 
 render(); loadBoard();
 </script>
