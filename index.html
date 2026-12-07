@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+
+<!-- ==================================================================
+     SETTINGS — the only two lines you ever need to change.
+     Copy them from Supabase:  Project Settings  ->  API
+     Both are safe to be public. Never paste the service_role key here.
+     ================================================================== -->
+<script>
+window.HAMRAH_URL = "PASTE_PROJECT_URL_HERE";
+window.HAMRAH_KEY = "PASTE_ANON_PUBLIC_KEY_HERE";
+</script>
+<!-- ============== nothing below here needs editing ================= -->
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hamrah — GIKI Campus Board</title>
 <meta name="description" content="Food runs and carpool seats at GIKI. Post a run, book a spot.">
@@ -147,16 +159,9 @@ textarea{min-height:76px;resize:vertical}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-/* ===================================================================
-   STEP 1 OF 2 — paste your two Supabase values here, then save.
-   Find them in Supabase → Project Settings → API.
-   The anon key is meant to be public; it is safe in this file.
-   =================================================================== */
-const SUPABASE_URL  = "PASTE_YOUR_PROJECT_URL_HERE";
-const SUPABASE_ANON = "PASTE_YOUR_ANON_PUBLIC_KEY_HERE";
-/* =================================================================== */
-
-const CONFIGURED = !SUPABASE_URL.startsWith("PASTE");
+const SUPABASE_URL  = window.HAMRAH_URL  || "";
+const SUPABASE_ANON = window.HAMRAH_KEY  || "";
+const CONFIGURED = SUPABASE_URL.indexOf("supabase.co") > -1;
 const db = CONFIGURED ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
 
 const $=s=>document.querySelector(s);
