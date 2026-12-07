@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hamrah — GIKI Campus Board</title>
-<meta name="description" content="Food runs and carpool seats at GIKI. Post a run, book a spot.">
+<title>Hamrah — Runs &amp; Rides at GIKI</title>
+<meta name="description" content="Runs and rides at GIKI. Post once, the whole campus sees it.">
 <meta name="theme-color" content="#1C6758">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hamrah">
@@ -91,7 +91,7 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch
 <div class="wrap"><div class="app">
 <header class="appbar">
   <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4"/></svg></div>
-  <div><div class="bn">Hamrah</div><div class="bs">GIKI campus board</div></div>
+  <div><div class="bn">Hamrah</div><div class="bs">Runs &amp; rides · GIKI</div></div>
   <button class="iconbtn" id="refresh" aria-label="Refresh the board">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-1.6 5.3"/><path d="M20 5v6h-6"/></svg>
   </button>
@@ -210,8 +210,9 @@ textarea{min-height:88px;resize:vertical}
 .grab button{position:absolute;right:0;top:8px;width:38px;height:38px;border-radius:50%;
              background:var(--surface-2);color:var(--ink-2);font-size:20px;line-height:1;
              display:grid;place-items:center}
-.toast{position:absolute;left:14px;right:14px;top:14px;z-index:60;background:var(--ink);color:var(--bg);
-       border-radius:15px;padding:14px 15px;box-shadow:var(--shadow);transform:translateY(-160%);
+.toast{position:absolute;left:14px;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));
+       z-index:60;background:var(--ink);color:var(--bg);border-radius:15px;padding:14px 15px;
+       box-shadow:var(--shadow);transform:translateY(240%);
        transition:transform .28s cubic-bezier(.22,.9,.3,1);font-size:14.5px;font-weight:600;line-height:1.4}
 .toast.on{transform:translateY(0)}
 .kv{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -259,6 +260,11 @@ function waLink(phone,text){
 var MINE='hamrah.mine.v1', HID='hamrah.ioshint.v1';
 function mine(){ try{ return JSON.parse(localStorage.getItem(MINE)||'[]'); }catch(e){ return []; } }
 function remember(o){ try{ var a=mine(); a.unshift(o); localStorage.setItem(MINE,JSON.stringify(a.slice(0,40))); }catch(e){} }
+function markClosed(id){ try{ var a=mine();
+  for(var i=0;i<a.length;i++) if(a[i].id===id) a[i].closed=true;
+  localStorage.setItem(MINE,JSON.stringify(a)); }catch(e){} }
+function adState(x){ return x.closed ? 'Closed'
+  : (x.ends && x.ends < Date.now() ? 'Expired' : 'Live'); }
 function hintOff(){ try{ return localStorage.getItem(HID)==='1'; }catch(e){ return false; } }
 var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 var standalone = window.navigator.standalone === true ||
@@ -298,8 +304,7 @@ function adCard(a){
    +'<span class="nums" data-cd="'+exp+'">'+left(exp-Date.now())+'</span></div>'
    +'<div class="meter '+(rem<=2?'low':'')+'"><span style="width:'+pct+'%"></span></div>'
    +'<div class="bot"><div class="avatar">'+initials(a.host_name)+'</div>'
-   +'<div><div class="nm">'+esc(a.host_name)+'</div>'
-   +'<div class="sub">'+(a.host_batch?esc(a.host_batch)+' · ':'')+'GIKI</div></div>'
+   +'<div class="nm">'+esc(a.host_name)+'</div>'
    +'<div class="cta">'+(full?'Full':(rem+' of '+a.capacity+'<br>left →'))+'</div></div></button>';
 }
 function viewBoard(){
@@ -341,11 +346,10 @@ function sheetAd(a){
    +'<h2 style="font-size:23px;margin:11px 0 4px">'+esc(a.title)+'</h2>'
    +'<div class="muted tiny">'+esc(a.pickup)+'</div>'
    +'<div class="row" style="margin:17px 0 14px"><div class="avatar">'+initials(a.host_name)+'</div>'
-   +'<div><div style="font-weight:700;font-size:15.5px">'+esc(a.host_name)
-   +(a.host_batch?' · '+esc(a.host_batch):'')+'</div>'
+   +'<div><div style="font-weight:700;font-size:15.5px">'+esc(a.host_name)+'</div>'
    +'<div class="tiny muted">Number shared once you book</div></div></div>'
    +'<div class="card" style="padding:4px 15px;margin-bottom:14px">'
-   +'<div class="kv"><span class="muted">Leaves</span><b>'+esc(a.leaves)+'</b></div>'
+   +'<div class="kv"><span class="muted">'+(a.category==='food'?'Back by':'Leaves')+'</span><b>'+esc(a.leaves)+'</b></div>'
    +'<div class="kv"><span class="muted">'+(a.category==='food'?'Orders':'Seats')+'</span>'
    +'<b class="nums">'+a.taken+' of '+a.capacity+' taken</b></div>'
    +'<div class="kv"><span class="muted">Closes</span><b class="nums" data-cd="'+exp+'">'+left(exp-Date.now())+'</b></div>'
@@ -416,8 +420,8 @@ function viewPost(){
    +'<input id="f-title" maxlength="80" enterkeyhint="next" placeholder="'+(food?'KFC Mardan':'GIKI → Islamabad')+'"></label>'
    +'<label class="field"><span>'+(food?'Where you hand over':'Pickup and drop')+'</span>'
    +'<input id="f-pickup" maxlength="120" enterkeyhint="next" placeholder="'+(food?'Hostel 7 gate':'Main gate, drop at Faizabad')+'"></label>'
-   +'<label class="field"><span>Leaving when?</span>'
-   +'<input id="f-leaves" maxlength="60" enterkeyhint="next" placeholder="Today, 6:30 pm"></label>'
+   +'<label class="field"><span>'+(food?'When are you back with it?':'Leaving when?')+'</span>'
+   +'<input id="f-leaves" maxlength="60" enterkeyhint="next" placeholder="'+(food?'Back by 7:30 pm':'Today, 6:30 pm')+'"></label>'
    +'<div class="row" style="gap:12px;align-items:flex-start">'
    +'<label class="field" style="flex:1"><span>'+(food?'Charge / order':'Fare / seat')+' (Rs)</span>'
    +'<input id="f-fee" type="number" inputmode="numeric" min="0" placeholder="'+(food?'120':'900')+'"></label>'
@@ -430,11 +434,8 @@ function viewPost(){
    +'</div><div class="sectitle">You</div>'
    +'<label class="field"><span>Your name</span>'
    +'<input id="f-name" maxlength="40" autocomplete="name" placeholder="Ali Raza"></label>'
-   +'<div class="row" style="gap:12px;align-items:flex-start">'
-   +'<label class="field" style="flex:0 0 120px"><span>Batch</span>'
-   +'<input id="f-batch" maxlength="16" placeholder="ES’29"></label>'
-   +'<label class="field" style="flex:1"><span>WhatsApp number</span>'
-   +'<input id="f-phone" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="0300 1234567"></label></div>'
+   +'<label class="field"><span>WhatsApp number</span>'
+   +'<input id="f-phone" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="0300 1234567"></label>'
    +'<button class="btn" id="dopost">Put it on the board</button>'
    +'<p class="tiny muted" style="text-align:center;margin:11px 0 0">Your number stays hidden until someone books.</p>'
    +'<div class="foot">Posting a run you don’t intend to do gets you removed from the board.</div></div></div>';
@@ -454,10 +455,11 @@ function doPost(){
   var b=$('#dopost'); b.disabled=true; b.textContent='Posting…';
   db.rpc('create_ad',{p_category:P.cat,p_title:title,p_pickup:pickup,p_leaves:leaves,
     p_notes:g('f-notes'),p_fee:fee,p_capacity:cap,p_host_name:name,
-    p_host_batch:g('f-batch'),p_host_phone:phone,p_hours:P.hours}).then(function(r){
+    p_host_batch:'',p_host_phone:phone,p_hours:P.hours}).then(function(r){
     if(r.error){ b.disabled=false; b.textContent='Try again'; return bad(r.error.message); }
     var x=(r.data&&r.data[0])||{};
-    remember({id:x.id,token:x.manage_token,title:title,cat:P.cat,at:Date.now()});
+    remember({id:x.id,token:x.manage_token,title:title,cat:P.cat,at:Date.now(),
+      ends:Date.now()+P.hours*3600000,closed:false});
     var share=title+' — '+leaves+'. '+(P.cat==='food'?'Taking orders':'Seats free')
       +', '+rs(fee)+' '+(P.cat==='food'?'per order':'per seat')+'. Book here: '+location.origin+location.pathname;
     P={cat:null,hours:6}; TAB='board'; FIRST=false;
@@ -478,16 +480,18 @@ function doPost(){
 function viewMine(){
   var m=mine();
   return '<div class="pad"><h1 style="font-size:23px">My ads</h1>'
-   +'<p class="muted tiny" style="margin:7px 0 16px">Saved on this phone. Clearing browser data loses this list, not the ads.</p>'
+   +'<p class="muted tiny" style="margin:7px 0 16px">Live, closed and expired runs you posted from this phone.</p>'
    +(m.length? '<div style="display:flex;flex-direction:column;gap:12px">'+m.map(function(x){
-      return '<div class="card" style="padding:15px">'
-       +'<div class="row"><span class="pill '+x.cat+'">'+catName(x.cat)+'</span>'
+      var st=adState(x), live=(st==='Live');
+      return '<div class="card" style="padding:15px'+(live?'':';opacity:.6')+'">'
+       +'<div class="row" style="gap:7px"><span class="pill '+x.cat+'">'+catName(x.cat)+'</span>'
+       +'<span class="pill '+(live?'ok':'flat')+'">'+st+'</span>'
        +'<div class="tiny muted" style="margin-left:auto">'
        +new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</div></div>'
        +'<div style="font-weight:700;font-size:16.5px;margin:9px 0 12px">'+esc(x.title)+'</div>'
        +'<div class="row" style="gap:10px">'
        +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px" data-bk="'+x.id+'" data-tk="'+x.token+'">Who booked</button>'
-       +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cl="'+x.id+'" data-tk="'+x.token+'">Close</button>'
+       +(live?'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cl="'+x.id+'" data-tk="'+x.token+'">Close ad</button>':'')
        +'</div></div>'; }).join('')+'</div>'
      : '<div class="empty"><b>Nothing posted yet</b>Your runs will show up here with a list of who booked.</div>')
    +'<div class="foot">Hamrah · GIKI</div></div>';
@@ -546,12 +550,22 @@ document.addEventListener('click',function(e){
   }
   if(t.closest('#dobook')){ doBook(); return; }
   if((el=t.closest('[data-cat]'))){ P.cat=el.getAttribute('data-cat')||null; render(); return; }
-  if((el=t.closest('[data-h]'))){ P.hours=+el.getAttribute('data-h'); render(true); return; }
+  if((el=t.closest('[data-h]'))){
+    P.hours=+el.getAttribute('data-h');
+    var hs=document.querySelectorAll('[data-h]');
+    for(var j=0;j<hs.length;j++)
+      hs[j].setAttribute('aria-pressed', String(+hs[j].getAttribute('data-h')===P.hours));
+    return;
+  }
   if(t.closest('#dopost')){ doPost(); return; }
   if((el=t.closest('[data-bk]'))){ showBookings(el.getAttribute('data-bk'),el.getAttribute('data-tk')); return; }
   if((el=t.closest('[data-cl]'))){
-    db.rpc('close_ad',{p_ad_id:el.getAttribute('data-cl'),p_token:el.getAttribute('data-tk')}).then(function(r){
-      toast(r.error?r.error.message:'Ad closed.'); loadBoard(); });
+    var cid=el.getAttribute('data-cl'), btn=el;
+    btn.disabled=true; btn.textContent='Closing\u2026';
+    db.rpc('close_ad',{p_ad_id:cid,p_token:btn.getAttribute('data-tk')}).then(function(r){
+      if(r.error){ toast(r.error.message); btn.disabled=false; btn.textContent='Close ad'; return; }
+      markClosed(cid); toast('Ad closed. It is off the board.'); render(true); loadBoard();
+    });
     return;
   }
 });
