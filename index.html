@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hamrah — Runs &amp; Rides at GIKI</title>
 <meta name="description" content="Runs and rides at GIKI. Post once, the whole campus sees it.">
-<meta name="theme-color" content="#1C6758">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hamrah">
 <link rel="manifest" href="manifest.webmanifest">
@@ -220,9 +221,13 @@ textarea{min-height:88px;resize:vertical}
              display:grid;place-items:center}
 .toast{position:absolute;left:14px;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));
        z-index:60;background:var(--ink);color:var(--bg);border-radius:15px;padding:14px 15px;
-       box-shadow:var(--shadow);transform:translateY(240%);
-       transition:transform .28s cubic-bezier(.22,.9,.3,1);font-size:14.5px;font-weight:600;line-height:1.4}
-.toast.on{transform:translateY(0)}
+       box-shadow:var(--shadow);font-size:14.5px;font-weight:600;line-height:1.4;
+       /* hidden = invisible, whatever its size. The old slide-by-percentage left an
+          empty toast parked half on screen as a blank white bar over the tabs. */
+       opacity:0;visibility:hidden;pointer-events:none;transform:translateY(14px);
+       transition:transform .26s cubic-bezier(.22,.9,.3,1),opacity .2s ease,visibility 0s linear .26s}
+.toast.on{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);
+       transition:transform .26s cubic-bezier(.22,.9,.3,1),opacity .2s ease,visibility 0s}
 .kv{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kv:last-child{border-bottom:0}
 .kv b{font-weight:700;text-align:right}
