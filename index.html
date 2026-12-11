@@ -83,7 +83,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
      overscroll-behavior:contain;padding-bottom:20px}
 
-.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
         background:var(--surface);border-top:1px solid var(--line);
         padding:8px 8px calc(11px + env(safe-area-inset-bottom))}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:4px;
@@ -108,7 +108,8 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch
 
 <nav class="tabbar" aria-label="Main">
   <button data-tab="board" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M9 9.5V20"/></svg>Board</button>
-  <button data-tab="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Post a run</button>
+  <button data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M14 5v2M14 10.5v1M14 15v2"/></svg>Events</button>
+  <button data-tab="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Post</button>
   <button data-tab="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13h4l2.5 5.5L13 5l2.5 8H21"/></svg>Mine</button>
 </nav>
 
@@ -290,6 +291,8 @@ function booked(){ try{ return JSON.parse(localStorage.getItem(BKD)||'[]'); }cat
 function saveBooked(a){ try{ localStorage.setItem(BKD,JSON.stringify(a.slice(0,40))); }catch(e){} }
 function addBooked(o){ var a=booked(); a.unshift(o); saveBooked(a); }
 function dropBooked(tok){ saveBooked(booked().filter(function(x){ return x.token!==tok; })); }
+function dropMine(id){ try{ var a=mine().filter(function(x){ return x.id!==id; });
+  localStorage.setItem(MINE,JSON.stringify(a)); }catch(e){} }
 function mine(){ try{ return JSON.parse(localStorage.getItem(MINE)||'[]'); }catch(e){ return []; } }
 function remember(o){ try{ var a=mine(); a.unshift(o); localStorage.setItem(MINE,JSON.stringify(a.slice(0,40))); }catch(e){} }
 function markClosed(id){ try{ var a=mine();
@@ -357,26 +360,29 @@ function adCard(a){
    +'<div class="nm">'+esc(a.host_name)+'</div>'
    +'<div class="cta">'+ctaFor(a)+'</div></div></button>';
 }
-function viewBoard(){
-  if(!CONFIGURED) return '<div class="alert" style="background:var(--food-soft);color:var(--food)">'
+function settingsMissing(){
+  return '<div class="alert" style="background:var(--food-soft);color:var(--food)">'
     +'<b>Settings missing.</b><br>Open <code>config.js</code> and paste your Supabase publishable key into line 10.</div>';
-  var list=ADS.filter(function(a){ return FILTER==='all'||a.category===FILTER; });
-  var open=ADS.filter(function(a){
-    return a.kind==='request' || a.category==='event' || a.capacity-a.taken>0; }).length;
-  return '<div class="hero"><h1>What’s on today?</h1><p>'
-   +(FIRST?'Loading the board…'
-     :(open===0?'Nothing up right now — post the first one.'
+}
+function isRun(a){ return a.category==='food' || a.category==='ride'; }
+function viewBoard(){
+  if(!CONFIGURED) return settingsMissing();
+  if(FILTER!=='all' && FILTER!=='food' && FILTER!=='ride') FILTER='all';
+  var runs=ADS.filter(isRun);
+  var list=runs.filter(function(a){ return FILTER==='all'||a.category===FILTER; });
+  var open=runs.filter(function(a){ return a.kind==='request' || a.capacity-a.taken>0; }).length;
+  return '<div class="hero"><h1>Runs &amp; rides</h1><p>'
+   +(FIRST?'Loading the board\u2026'
+     :(open===0?'Nothing up right now \u2014 post the first one.'
        :open+' open '+(open===1?'post':'posts')+'. Joining is free; you pay the person directly.'))
    +'</p></div>'
    +(ERR?'<div class="alert">'+esc(ERR)+'</div>':'')
    +((isIOS && !standalone && !hintOff())
-     ? '<div class="iosbar" id="iosbar">Tap the share button below, then <b>Add to Home Screen</b> — it opens like a real app.<button id="ioshide" aria-label="Dismiss">×</button></div>' : '')
+     ? '<div class="iosbar" id="iosbar">Tap the share button below, then <b>Add to Home Screen</b> \u2014 it opens like a real app.<button id="ioshide" aria-label="Dismiss">\u00d7</button></div>' : '')
    +'<div class="filterbar">'
    +'<button class="chip" data-f="all" aria-pressed="'+(FILTER==='all')+'">All</button>'
    +'<button class="chip" data-f="food" aria-pressed="'+(FILTER==='food')+'">Food runs</button>'
-   +'<button class="chip" data-f="ride" aria-pressed="'+(FILTER==='ride')+'">Rides</button>'
-   +'<button class="chip" data-f="game" aria-pressed="'+(FILTER==='game')+'">Games</button>'
-   +'<button class="chip" data-f="event" aria-pressed="'+(FILTER==='event')+'">Events</button></div>'
+   +'<button class="chip" data-f="ride" aria-pressed="'+(FILTER==='ride')+'">Rides</button></div>'
    +'<div class="adlist">'
    +(FIRST?'<div class="boot"></div><div class="boot"></div><div class="boot"></div>'
      :(list.length?list.map(adCard).join('')
@@ -387,6 +393,23 @@ function viewBoard(){
      ? '<button class="empty" data-tab="post" style="display:block;width:calc(100% - 32px)">'
        +'<b>Got something on yourself?</b>Post it and the whole campus sees it. Takes a minute.</button>' : '')
    +'<div class="foot">Posts close themselves when they fill or when the slot ends.</div>';
+}
+function viewEvents(){
+  if(!CONFIGURED) return settingsMissing();
+  var list=ADS.filter(function(a){ return a.category==='event'; });
+  return '<div class="hero"><h1>Events</h1><p>'
+   +(FIRST?'Loading events\u2026'
+     :(list.length===0?'No events up yet.'
+       :list.length+' '+(list.length===1?'event':'events')+' coming up. Tickets are sold by the organisers.'))
+   +'</p></div>'
+   +(ERR?'<div class="alert">'+esc(ERR)+'</div>':'')
+   +'<div style="padding:14px 16px 12px"><button class="btn ghost" data-postevent>Post an event</button></div>'
+   +'<div class="adlist">'
+   +(FIRST?'<div class="boot"></div><div class="boot"></div>'
+     :(list.length?list.map(adCard).join('')
+       :'<div class="empty"><b>Nothing on yet</b>Running a concert or society event? Post it and share the link with your members.</div>'))
+   +'</div>'
+   +'<div class="foot">Hamrah never sells tickets. Tapping through puts you in touch with the organiser.</div>';
 }
 
 /* ---------- ad detail + booking ---------- */
@@ -480,7 +503,8 @@ function doBook(){
   db.rpc('book_ad',{p_ad_id:a.id,p_qty:qty,p_booker_name:name,p_booker_phone:phone}).then(function(r){
     if(r.error){ b.disabled=false; b.textContent='Try again'; return bad(r.error.message); }
     var h=(r.data&&r.data[0])||{}, hf=esc(String(h.host_name||'').split(' ')[0]);
-    addBooked({token:h.booking_token,title:a.title,cat:a.category,host:h.host_name,
+    addBooked({token:h.booking_token,ends:new Date(a.expires_at).getTime(),
+      title:a.title,cat:a.category,host:h.host_name,
       phone:h.host_phone,qty:qty,fee:a.fee,when:a.leaves,at:Date.now(),gone:false});
     var wanted=(a.kind==='request'), ev=(a.category==='event'), gm=(a.category==='game');
     var msg = wanted
@@ -518,7 +542,7 @@ function doBook(){
 
 /* ---------- post ---------- */
 var P={cat:null,kind:'offer',hours:6};
-var SLOTS={food:[2,4,6,12,24], ride:[6,12,24,48], game:[2,4,6,12], event:[24,72,168,336]};
+var SLOTS={food:[2,4,6,12,24], ride:[6,12,24,48], event:[24,72,168,336]};
 function fieldsFor(c,k){
   var want=(k==='request');
   if(c==='food') return want
@@ -539,10 +563,6 @@ function fieldsFor(c,k){
        p:'Pickup and drop',pp:'Main gate, drop at Faizabad',
        l:'Leaving when?',lp:'Friday, 7:00 am',
        f:'Fare per seat (Rs)',fp:'900', cap:'Seats free', capv:3};
-  if(c==='game') return {t:'What are you playing?',tp:'Football, 5-a-side',
-       p:'Where?',pp:'Main ground',
-       l:'Kick off',lp:'Today, 7:00 pm',
-       f:0, cap:'Players needed', capv:10};
   return {t:'Event name',tp:'Winter Concert',
        p:'Venue',pp:'Main auditorium',
        l:'When?',lp:'Saturday, 8:00 pm',
@@ -556,10 +576,9 @@ function viewPost(){
    +'<h3>Someone going out for food</h3><p>KFC, McDonald\u2019s, Topi, Swabi</p></button>'
    +'<button class="pick" data-cat="ride"><span class="pill ride">Ride</span>'
    +'<h3>A car going somewhere</h3><p>Islamabad, Peshawar, Mardan, Swabi \u2014 post up to 2 days ahead</p></button>'
-   +'<button class="pick" data-cat="game"><span class="pill game">Game</span>'
-   +'<h3>Players needed</h3><p>Football, cricket, badminton, anything</p></button>'
+   +'<div class="sectitle" style="margin-top:26px">Events</div>'
    +'<button class="pick" data-cat="event"><span class="pill event">Event</span>'
-   +'<h3>A concert or society event</h3><p>Stays up for up to 2 weeks</p></button>'
+   +'<h3>A concert or society event</h3><p>Goes on the Events tab. Stays up for up to 2 weeks</p></button>'
    +'<div class="note" style="margin-top:16px">Free to post.</div></div>';
 
   var c=P.cat, k=P.kind, F=fieldsFor(c,k), m=me(), canWant=(c==='food'||c==='ride');
@@ -635,7 +654,7 @@ function doPost(){
         : c==='game'  ? cap+' players needed.'
         : (c==='food'?'Taking orders':'Seats free')+(fee>0?', '+rs(fee)+' per '+unitOf(c):''))
       +' '+location.origin+location.pathname;
-    P={cat:null,kind:'offer',hours:6}; TAB='board'; FIRST=false;
+    P={cat:null,kind:'offer',hours:6}; TAB=(c==='event'?'events':'board'); FIRST=false;
     loadBoard();
     setSheet(grab()
      +'<div style="text-align:center;padding:12px 0 4px">'
@@ -654,14 +673,18 @@ function doPost(){
 
 /* ---------- my ads ---------- */
 function bookedCard(x){
-  return '<div class="card" style="padding:15px;margin-bottom:12px'+(x.gone?';opacity:.6':'')+'">'
+  var ended = !x.gone && x.ends && x.ends < Date.now();
+  var done  = x.gone || ended;
+  var label = x.gone ? 'Removed' : ended ? 'Ended' : (x.cat==='event' ? 'Interested' : 'Booked');
+  return '<div class="card" style="padding:15px;margin-bottom:12px'+(done?';opacity:.6':'')+'">'
    +'<div class="row" style="gap:7px"><span class="pill '+x.cat+'">'+catName(x.cat)+'</span>'
-   +'<span class="pill '+(x.gone?'flat':'ok')+'">'+(x.gone?'Removed':'Booked')+'</span>'
-   +'<div class="tiny muted" style="margin-left:auto">'+x.qty+'× · '+rs(x.fee*x.qty)+'</div></div>'
+   +'<span class="pill '+(done?'flat':'ok')+'">'+label+'</span>'
+   +'<div class="tiny muted" style="margin-left:auto">'+x.qty+'\u00d7'+(x.fee>0?' \u00b7 '+rs(x.fee*x.qty):'')+'</div></div>'
    +'<div style="font-weight:700;font-size:16.5px;margin:9px 0 2px">'+esc(x.title)+'</div>'
-   +'<div class="tiny muted" style="margin-bottom:12px">'+esc(x.host)+' · '+esc(x.when)+'</div>'
-   +(x.gone
-     ? '<div class="note">The poster removed this booking. Your spot is gone.</div>'
+   +'<div class="tiny muted" style="margin-bottom:12px">'+esc(x.host)+' \u00b7 '+esc(x.when)+'</div>'
+   +(x.gone ? '<div class="note" style="margin-bottom:12px">The poster removed this booking. Your spot is gone.</div>' : '')
+   +(done
+     ? '<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger);width:auto" data-delbk="'+x.token+'">Delete</button>'
      : '<div class="row" style="gap:10px">'
        +'<a class="btn wa" style="width:auto;padding:11px 14px;font-size:14.5px" href="'+waLink(x.phone,'')+'" target="_blank" rel="noopener">Message</a>'
        +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cancel="'+x.token+'">Cancel</button></div>')
@@ -697,7 +720,8 @@ function viewMine(){
        +'<div style="font-weight:700;font-size:16.5px;margin:9px 0 12px">'+esc(x.title)+'</div>'
        +'<div class="row" style="gap:10px">'
        +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px" data-bk="'+x.id+'" data-tk="'+x.token+'">Who booked</button>'
-       +(live?'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cl="'+x.id+'" data-tk="'+x.token+'">Close ad</button>':'')
+       +(live?'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cl="'+x.id+'" data-tk="'+x.token+'">Close ad</button>'
+             :'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-delad="'+x.id+'">Delete</button>')
        +'</div></div>'; }).join('')+'</div>'
      : '<div class="empty"><b>Nothing posted yet</b>Your runs will show up here with a list of who booked.</div>')
    +'<div class="foot">Hamrah · GIKI</div></div>';
@@ -731,7 +755,8 @@ function showBookings(id,token){
 function grab(){ return '<div class="grab"><i></i><button data-close aria-label="Close">×</button></div>'; }
 function render(keepScroll){
   var v=$('#view'), pos=v.scrollTop;
-  v.innerHTML = TAB==='board'?viewBoard() : TAB==='post'?viewPost() : viewMine();
+  v.innerHTML = TAB==='board'?viewBoard() : TAB==='events'?viewEvents()
+              : TAB==='post'?viewPost() : viewMine();
   v.scrollTop = keepScroll ? pos : 0;
   var tb=document.querySelectorAll('.tabbar button');
   for(var i=0;i<tb.length;i++){
@@ -770,6 +795,12 @@ document.addEventListener('click',function(e){
     return;
   }
   if(t.closest('#dobook')){ doBook(); return; }
+  if((el=t.closest('[data-delbk]'))){
+    dropBooked(el.getAttribute('data-delbk')); toast('Deleted from your list.'); render(true); return;
+  }
+  if((el=t.closest('[data-delad]'))){
+    dropMine(el.getAttribute('data-delad')); toast('Deleted from your list.'); render(true); return;
+  }
   if((el=t.closest('[data-cancel]'))){
     var ctok=el.getAttribute('data-cancel'), cb=el;
     cb.disabled=true; cb.textContent='Cancelling…';
@@ -806,6 +837,9 @@ document.addEventListener('click',function(e){
     render(); return;
   }
   if((el=t.closest('[data-kind]'))){ P.kind=el.getAttribute('data-kind'); render(); return; }
+  if(t.closest('[data-postevent]')){
+    P={cat:'event',kind:'offer',hours:SLOTS.event[2]}; TAB='post'; render(); return;
+  }
   if((el=t.closest('[data-h]'))){
     P.hours=+el.getAttribute('data-h');
     var hs=document.querySelectorAll('[data-h]');
@@ -834,10 +868,10 @@ setInterval(function(){
   for(var i=0;i<n.length;i++) n[i].textContent=left(+n[i].getAttribute('data-cd')-Date.now());
 },30000);
 setInterval(function(){
-  if(TAB==='board' && !$('#sheet').classList.contains('on') && !document.hidden) loadBoard();
+  if((TAB==='board'||TAB==='events') && !$('#sheet').classList.contains('on') && !document.hidden) loadBoard();
 },60000);
 document.addEventListener('visibilitychange',function(){
-  if(!document.hidden && TAB==='board') loadBoard();
+  if(!document.hidden && (TAB==='board'||TAB==='events')) loadBoard();
 });
 
 render(); loadBoard(); refreshBooked();
