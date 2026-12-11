@@ -201,6 +201,8 @@ textarea{min-height:88px;resize:vertical}
         font-weight:600;line-height:1.45}
 .iosbar button{margin-left:auto;color:var(--brand);opacity:.65;font-size:22px;line-height:1;
                padding:0 4px;flex:0 0 auto}
+.iosbar .onbtn{margin:10px 0 0;opacity:1;font-size:14.5px;font-weight:700;line-height:1.2;
+               background:var(--brand);color:var(--on-brand);padding:10px 14px;border-radius:11px}
 </style>
 
 <style>
@@ -274,11 +276,38 @@ function left(ms){
   return h>0 ? h+'h '+m+'m left' : m+'m left';
 }
 function waLink(phone,text){
-  var p=String(phone).replace(/[^0-9]/g,'');
-  if(p.charAt(0)==='0') p='92'+p.slice(1);
-  if(p.indexOf('92')!==0) p='92'+p;
+  var s=String(phone||'').trim(), p=s.replace(/[^0-9]/g,'');
+  if(p.indexOf('00')===0) p=p.slice(2);           // 0092..., 0044...
+  else if(s.charAt(0)==='+'){}                      // already has a country code
+  else if(p.charAt(0)==='0') p='92'+p.slice(1);
+  else if(p.indexOf('92')!==0) p='92'+p;
   return 'https://wa.me/'+p+(text?'?text='+encodeURIComponent(text):'');
 }
+/* one tidy form for every number: 0300-1234567, +92 300 1234567 -> 03001234567.
+   Matches hamrah_phone() in the database. Returns '' if it is not a number. */
+function normPhone(s){
+  var raw=String(s||'').replace(/[^0-9]/g,''), d=raw;
+  if(d.indexOf('0092')===0) d=d.slice(4);
+  else if(d.indexOf('92')===0 && d.length===12) d=d.slice(2);
+  else if(d.charAt(0)==='0' && d.length===11) d=d.slice(1);
+  if(/^3[0-9]{9}$/.test(d)) return '0'+d;
+  d=raw; if(d.indexOf('00')===0) d=d.slice(2);
+  if(d.length>=10 && d.length<=15 && d.charAt(0)!=='0' && /^\s*(\+|00)/.test(String(s||''))) return '+'+d;
+  return '';
+}
+function deviceId(){ try{ var k='hamrah.dev.v1', v=localStorage.getItem(k);
+  if(!v){ v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();
+    localStorage.setItem(k,v); } return v; }catch(e){ return null; } }
+function postLink(id){ return location.origin+location.pathname+'#p='+id; }
+/* "Fri 12 Dec, 7:00 pm" from a date */
+function whenText(d){
+  var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mons=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var h=d.getHours(), m=d.getMinutes(), ap=h<12?'am':'pm'; h=h%12||12;
+  return days[d.getDay()]+' '+d.getDate()+' '+mons[d.getMonth()]+', '+h+':'+(m<10?'0':'')+m+' '+ap;
+}
+/* value for <input type="datetime-local"> in the phone's own time */
+function localInput(d){ function z(n){ return (n<10?'0':'')+n; }
+  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes()); }
 var MINE='hamrah.mine.v1', HID='hamrah.ioshint.v1', BKD='hamrah.booked.v1',
     MEK='hamrah.me.v1', SEEN='hamrah.seen.v1';
 function me(){ try{ return JSON.parse(localStorage.getItem(MEK)||'{}'); }catch(e){ return {}; } }
@@ -320,15 +349,103 @@ function loadBoard(showSpin){
       var next=r.data||[];
       // only repaint when something actually changed, so the list
       // never jumps under a thumb mid-scroll
-      if(JSON.stringify(next)===before && !FIRST){ if(showSpin) toast('Board is up to date.'); return; }
+      if(JSON.stringify(next)===before && !FIRST){ if(showSpin) toast('Board is up to date.'); openWanted(); return; }
       ADS=next;
     }
     FIRST=false; render(true);
+    if(!r.error) openWanted();
   })['catch'](function(){
     if(btn) btn.classList.remove('spin');
     ERR='Could not reach the board. Check your connection, then tap refresh.';
     FIRST=false; render(true);
   });
+}
+
+/* ---------- links that open one post: gikitools.github.io/#p=<id> ---------- */
+var WANT=null;
+function readHash(){
+  var m=/[#&]p=([0-9a-f-]{36})/i.exec(location.hash||'');
+  if(!m) return false;
+  WANT=m[1].toLowerCase();
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  return true;
+}
+function openWanted(){
+  if(!WANT) return;
+  var id=WANT, a=null; WANT=null;
+  for(var i=0;i<ADS.length;i++) if(ADS[i].id===id) a=ADS[i];
+  if(!a){ toast('That post has closed or filled up. Here is what is open now.'); return; }
+  TAB=(a.category==='event'?'events':'board'); render(); openAd(id);
+}
+window.addEventListener('hashchange',function(){ if(readHash()) loadBoard(); });
+
+/* ---------- phone alerts for new posts ----------
+   PUSH: 'unsupported' | 'off' | 'on' | 'denied'. On iPhone, alerts only work
+   once Hamrah is added to the Home Screen. */
+var PUSH='unsupported', AHID='hamrah.alerthint.v1';
+var FN_URL=SUPABASE_URL.replace(/\/+$/,'')+'/functions/v1/notify';
+function pushCapable(){ return CONFIGURED && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function alertHintOff(){ try{ return localStorage.getItem(AHID)==='1'; }catch(e){ return false; } }
+function callFn(body){
+  return fetch(FN_URL,{method:'POST',keepalive:true,
+    headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON},
+    body:JSON.stringify(body)}).then(function(r){ return r.json(); });
+}
+function keyBytes(s){ var b=atob((s+'===='.slice(s.length%4)).replace(/-/g,'+').replace(/_/g,'/')),
+  u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function pushInit(){
+  if(!pushCapable()) return;
+  navigator.serviceWorker.register('sw.js').then(function(reg){ return reg.pushManager.getSubscription(); })
+  .then(function(s){
+    PUSH = s ? 'on' : (Notification.permission==='denied' ? 'denied' : 'off');
+    if(TAB==='board'||TAB==='mine') render(true);
+  })['catch'](function(){});
+  // tapping an alert while Hamrah is open: jump to that post
+  navigator.serviceWorker.addEventListener('message',function(e){
+    if(e.data && e.data.open){ var i=e.data.open.indexOf('#'); if(i>-1) location.hash=e.data.open.slice(i); }
+  });
+}
+function pushOn(btn){
+  if(btn){ btn.disabled=true; btn.textContent='One moment…'; }
+  Notification.requestPermission().then(function(p){
+    if(p!=='granted'){ PUSH=(p==='denied'?'denied':'off'); throw 'perm'; }
+    return Promise.all([navigator.serviceWorker.ready, callFn({key:1})]);
+  }).then(function(r){
+    if(!r[1] || !r[1].public_key) throw 'nokey';
+    return r[0].pushManager.subscribe({userVisibleOnly:true, applicationServerKey:keyBytes(r[1].public_key)});
+  }).then(function(s){
+    var j=s.toJSON();
+    return db.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})
+      .then(function(r){ if(r.error) throw r.error; });
+  }).then(function(){
+    PUSH='on'; toast('Alerts are on. You will hear about new posts.'); render(true);
+  })['catch'](function(e){
+    if(e==='perm') toast(PUSH==='denied' ? 'Alerts are blocked in your phone settings.' : 'Alerts not turned on.');
+    else toast((e && e.message) ? e.message : 'Could not turn on alerts. Check your connection and try again.');
+    render(true);
+  });
+}
+function pushOff(btn){
+  if(btn){ btn.disabled=true; btn.textContent='One moment…'; }
+  navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); })
+  .then(function(s){
+    if(!s) return;
+    var ep=s.endpoint;
+    return s.unsubscribe().then(function(){ return db.rpc('drop_push',{p_endpoint:ep}); });
+  }).then(function(){ PUSH='off'; toast('Alerts are off.'); render(true); })
+  ['catch'](function(){ toast('Could not turn off alerts. Try again.'); render(true); });
+}
+function alertsCard(){
+  var line, btn='';
+  if(PUSH==='on'){ line='On. You get an alert when someone posts.';
+    btn='<button class="btn ghost" style="width:auto;padding:10px 14px;font-size:14.5px" data-pushoff>Turn off</button>'; }
+  else if(PUSH==='off'){ line='Get an alert when someone posts a run, ride or event.';
+    btn='<button class="btn" style="width:auto;padding:10px 14px;font-size:14.5px" data-pushon>Turn on</button>'; }
+  else if(PUSH==='denied') line='Blocked. To allow them, open your phone’s Settings → Notifications → Hamrah.';
+  else if(isIOS && !standalone) line='Add Hamrah to your Home Screen first, then you can turn on alerts here.';
+  else return '';
+  return '<div class="sectitle">Alerts</div><div class="card" style="padding:15px">'
+    +'<div class="row" style="gap:12px"><div class="tiny" style="flex:1">'+line+'</div>'+btn+'</div></div>';
 }
 
 /* ---------- board ---------- */
@@ -378,7 +495,11 @@ function viewBoard(){
    +'</p></div>'
    +(ERR?'<div class="alert">'+esc(ERR)+'</div>':'')
    +((isIOS && !standalone && !hintOff())
-     ? '<div class="iosbar" id="iosbar">Tap the share button below, then <b>Add to Home Screen</b> \u2014 it opens like a real app.<button id="ioshide" aria-label="Dismiss">\u00d7</button></div>' : '')
+     ? '<div class="iosbar" id="iosbar"><div>Tap the share button below, then <b>Add to Home Screen</b> \u2014 it opens like a real app and can send you alerts.</div><button id="ioshide" aria-label="Dismiss">\u00d7</button></div>' : '')
+   +((PUSH==='off' && !alertHintOff())
+     ? '<div class="iosbar"><div>Get a phone alert when someone posts a run, ride or event.<br>'
+       +'<button class="onbtn" data-pushon>Turn on alerts</button></div>'
+       +'<button id="alerthide" aria-label="Dismiss">\u00d7</button></div>' : '')
    +'<div class="filterbar">'
    +'<button class="chip" data-f="all" aria-pressed="'+(FILTER==='all')+'">All</button>'
    +'<button class="chip" data-f="food" aria-pressed="'+(FILTER==='food')+'">Food runs</button>'
@@ -421,7 +542,7 @@ function openAd(id){
     a.views=(a.views||0)+1;
     var el=document.getElementById('viewcount');
     if(el) el.textContent=a.views+(a.views===1?' view':' views');
-    db.rpc('bump_view',{p_ad_id:id})['catch'](function(){});
+    db.rpc('bump_view',{p_ad_id:id}).then(null,function(){});  // .catch() alone never sent it
   }
 }
 function actionLabel(a){
@@ -478,7 +599,7 @@ function sheetAd(a){
   out += '<label class="field"><span>Your name</span>'
     +'<input id="bn" maxlength="40" autocomplete="name" enterkeyhint="next" placeholder="Ali Raza" value="'+esc(m.name||'')+'"></label>'
     +'<label class="field"><span>Your WhatsApp number</span>'
-    +'<input id="bp" inputmode="tel" autocomplete="tel" enterkeyhint="done" maxlength="18" placeholder="0300 1234567" value="'+esc(m.phone||'')+'"></label>'
+    +'<input id="bp" inputmode="tel" autocomplete="tel" enterkeyhint="done" maxlength="22" placeholder="0300 1234567" value="'+esc(m.phone||'')+'"></label>'
     +'<button class="btn" id="dobook">'+actionLabel(a)
     +(showQty?' <span id="ql">1</span>':'')
     +(a.fee>0 && !wanted ? ' \u00b7 <span class="nums" id="qt">'+rs(a.fee)+'</span>':'')
@@ -497,10 +618,11 @@ function doBook(){
   var name=$('#bn').value.trim(), phone=$('#bp').value.trim();
   function bad(m){ $('#bookerr').innerHTML='<div class="alert" style="margin:0 0 14px">'+esc(m)+'</div>'; }
   if(name.length<2) return bad('Please enter your name.');
-  if(!/^[0-9+ ]{10,18}$/.test(phone)) return bad('Enter a valid phone number — digits only.');
+  phone=normPhone(phone);
+  if(!phone) return bad('Enter a valid WhatsApp number, like 0300 1234567.');
   var b=$('#dobook'); b.disabled=true; b.textContent='One moment…';
   saveMe(name, phone);
-  db.rpc('book_ad',{p_ad_id:a.id,p_qty:qty,p_booker_name:name,p_booker_phone:phone}).then(function(r){
+  db.rpc('book_ad',{p_ad_id:a.id,p_qty:qty,p_booker_name:name,p_booker_phone:phone,p_device:deviceId()}).then(function(r){
     if(r.error){ b.disabled=false; b.textContent='Try again'; return bad(r.error.message); }
     var h=(r.data&&r.data[0])||{}, hf=esc(String(h.host_name||'').split(' ')[0]);
     addBooked({token:h.booking_token,ends:new Date(a.expires_at).getTime(),
@@ -600,7 +722,11 @@ function viewPost(){
    +'<label class="field"><span>'+F.p+'</span>'
    +'<input id="f-pickup" maxlength="120" enterkeyhint="next" placeholder="'+F.pp+'"></label>'
    +'<label class="field"><span>'+F.l+'</span>'
-   +'<input id="f-leaves" maxlength="60" enterkeyhint="next" placeholder="'+F.lp+'"></label>'
+   +(c==='ride'
+     ? '<input id="f-when" type="datetime-local" min="'+localInput(new Date())+'" max="'
+       +localInput(new Date(Date.now()+48*3600000))+'"></label>'
+       +'<p class="tiny muted" style="margin:-8px 0 15px">Up to 2 days ahead. The post closes when you leave.</p>'
+     : '<input id="f-leaves" maxlength="60" enterkeyhint="next" placeholder="'+F.lp+'"></label>')
    +(F.f || F.cap
      ? '<div class="row" style="gap:12px;align-items:flex-start">'
        +(F.f ? '<label class="field" style="flex:1"><span>'+F.f+'</span>'
@@ -613,13 +739,14 @@ function viewPost(){
    +'<textarea id="f-notes" maxlength="400" placeholder="'
    +(c==='event'?'Who is selling tickets, and where.':c==='game'?'Bring studs. We play till 9.':'Cash when I hand over.')
    +'"></textarea></label>'
-   +'<div class="sectitle">How long should it stay up?</div><div class="chips" style="margin-bottom:20px">'
+   +(c==='ride' ? '' : '<div class="sectitle">How long should it stay up?</div><div class="chips" style="margin-bottom:20px">'
    +slots.map(function(h){ return '<button class="chip" data-h="'+h+'" aria-pressed="'+(P.hours===h)+'">'+hourLabel(h)+'</button>'; }).join('')
-   +'</div><div class="sectitle">'+(c==='event'?'Organiser':'You')+'</div>'
+   +'</div>')
+   +'<div class="sectitle">'+(c==='event'?'Organiser':'You')+'</div>'
    +'<label class="field"><span>'+(c==='event'?'Society or organiser name':'Your name')+'</span>'
    +'<input id="f-name" maxlength="40" autocomplete="name" placeholder="'+(c==='event'?'Music Society':'Ali Raza')+'" value="'+esc(c==='event'?'':(m.name||''))+'"></label>'
    +'<label class="field"><span>WhatsApp number'+(c==='event'?' for ticket enquiries':'')+'</span>'
-   +'<input id="f-phone" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="0300 1234567" value="'+esc(m.phone||'')+'"></label>'
+   +'<input id="f-phone" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="0300 1234567" value="'+esc(m.phone||'')+'"></label>'
    +'<button class="btn" id="dopost">Put it on the board</button>'
    +'<p class="tiny muted" style="text-align:center;margin:11px 0 0">Your number stays hidden until someone taps through.</p>'
    +'<div class="foot">Posting something you don\u2019t intend to do gets you removed from the board.</div></div></div>';
@@ -632,28 +759,39 @@ function doPost(){
       name=g('f-name'), phone=g('f-phone');
   var fee = F.f ? (g('f-fee')===''?0:+g('f-fee')) : 0;
   var cap = F.cap ? +g('f-cap') : 1;
+  var dep = null, hours = P.hours;
   if(title.length<3) return bad('Give it a title people will recognise.');
   if(pickup.length<3) return bad('Say where \u2014 ' + F.p.toLowerCase() + '.');
-  if(leaves.length<3) return bad('Say when.');
-  if(!(fee>=0) || fee>20000) return bad('Enter a sensible amount, or leave it blank.');
-  if(!(cap>=1 && cap<=30)) return bad('That number must be between 1 and 30.');
+  if(c==='ride'){
+    var wv=g('f-when'); dep = wv ? new Date(wv) : null;
+    if(!dep || isNaN(dep.getTime())) return bad('Pick the day and time.');
+    if(dep.getTime() < Date.now()+10*60000) return bad('Pick a time at least 10 minutes from now.');
+    if(dep.getTime() > Date.now()+48*3600000) return bad('Rides can be posted up to 2 days ahead.');
+    leaves = whenText(dep);
+    hours = Math.min(48, Math.max(1, Math.ceil((dep.getTime()-Date.now())/3600000)));
+  } else if(leaves.length<3) return bad('Say when.');
+  if(!(fee>=0) || fee>20000 || fee!==Math.floor(fee)) return bad('Enter the amount in whole rupees, or leave it blank.');
+  if(!(cap>=1 && cap<=30) || cap!==Math.floor(cap)) return bad('That number must be a whole number between 1 and 30.');
   if(name.length<2) return bad(c==='event'?'Enter the society or organiser name.':'Enter your name.');
-  if(!/^[0-9+ ]{10,18}$/.test(phone)) return bad('Enter a valid WhatsApp number.');
+  phone=normPhone(phone);
+  if(!phone) return bad('Enter a valid WhatsApp number, like 0300 1234567.');
   var b=$('#dopost'); b.disabled=true; b.textContent='Posting\u2026';
   if(c!=='event') saveMe(name, phone);
   db.rpc('create_ad',{p_category:c,p_title:title,p_pickup:pickup,p_leaves:leaves,
     p_notes:g('f-notes'),p_fee:fee,p_capacity:cap,p_host_name:name,
-    p_host_batch:'',p_host_phone:phone,p_hours:P.hours,p_kind:k}).then(function(r){
+    p_host_batch:'',p_host_phone:phone,p_hours:hours,p_kind:k,
+    p_starts_at:dep?dep.toISOString():null}).then(function(r){
     if(r.error){ b.disabled=false; b.textContent='Try again'; return bad(r.error.message); }
     var x=(r.data&&r.data[0])||{};
-    remember({id:x.id,token:x.manage_token,title:title,cat:c,at:Date.now(),
-      ends:Date.now()+P.hours*3600000,closed:false});
     var share=title+' \u2014 '+leaves+'. '
       +(k==='request' ? 'Can anyone help?'
         : c==='event' ? (fee>0?'Tickets '+rs(fee)+'.':'Free entry.')
         : c==='game'  ? cap+' players needed.'
         : (c==='food'?'Taking orders':'Seats free')+(fee>0?', '+rs(fee)+' per '+unitOf(c):''))
-      +' '+location.origin+location.pathname;
+      +' '+postLink(x.id);
+    callFn({id:x.id})['catch'](function(){});  // alert everyone who turned alerts on
+    remember({id:x.id,token:x.manage_token,title:title,cat:c,at:Date.now(),
+      ends:dep?dep.getTime():Date.now()+hours*3600000,closed:false,share:share});
     P={cat:null,kind:'offer',hours:6}; TAB=(c==='event'?'events':'board'); FIRST=false;
     loadBoard();
     setSheet(grab()
@@ -673,16 +811,17 @@ function doPost(){
 
 /* ---------- my ads ---------- */
 function bookedCard(x){
-  var ended = !x.gone && x.ends && x.ends < Date.now();
-  var done  = x.gone || ended;
-  var label = x.gone ? 'Removed' : ended ? 'Ended' : (x.cat==='event' ? 'Interested' : 'Booked');
+  var ended = !x.gone && !x.closed && x.ends && x.ends < Date.now();
+  var done  = x.gone || x.closed || ended;
+  var label = x.gone ? 'Removed' : x.closed ? 'Closed' : ended ? 'Ended' : (x.cat==='event' ? 'Interested' : 'Booked');
   return '<div class="card" style="padding:15px;margin-bottom:12px'+(done?';opacity:.6':'')+'">'
    +'<div class="row" style="gap:7px"><span class="pill '+x.cat+'">'+catName(x.cat)+'</span>'
    +'<span class="pill '+(done?'flat':'ok')+'">'+label+'</span>'
    +'<div class="tiny muted" style="margin-left:auto">'+x.qty+'\u00d7'+(x.fee>0?' \u00b7 '+rs(x.fee*x.qty):'')+'</div></div>'
    +'<div style="font-weight:700;font-size:16.5px;margin:9px 0 2px">'+esc(x.title)+'</div>'
    +'<div class="tiny muted" style="margin-bottom:12px">'+esc(x.host)+' \u00b7 '+esc(x.when)+'</div>'
-   +(x.gone ? '<div class="note" style="margin-bottom:12px">The poster removed this booking. Your spot is gone.</div>' : '')
+   +(x.gone ? '<div class="note" style="margin-bottom:12px">The poster removed this booking. Your spot is gone.</div>'
+     : x.closed ? '<div class="note" style="margin-bottom:12px">The poster closed this post. Message them if you are not sure it is still on.</div>' : '')
    +(done
      ? '<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger);width:auto" data-delbk="'+x.token+'">Delete</button>'
      : '<div class="row" style="gap:10px">'
@@ -691,14 +830,19 @@ function bookedCard(x){
    +'</div>';
 }
 function refreshBooked(){
-  var a=booked().filter(function(x){ return !x.gone; });
+  var a=booked().filter(function(x){ return !x.gone && !x.closed; });
   if(!a.length || !CONFIGURED) return;
   db.rpc('bookings_status',{p_tokens:a.map(function(x){ return x.token; })}).then(function(r){
     if(r.error||!r.data) return;
-    var map={}, i;
-    for(i=0;i<r.data.length;i++) map[r.data[i].booking_token]=r.data[i].still_booked;
+    var map={}, shut={}, i;
+    for(i=0;i<r.data.length;i++){ map[r.data[i].booking_token]=r.data[i].still_booked;
+      shut[r.data[i].booking_token]=r.data[i].post_closed===true; }
     var all=booked(), changed=false;
-    for(i=0;i<all.length;i++) if(map[all[i].token]===false && !all[i].gone){ all[i].gone=true; changed=true; }
+    for(i=0;i<all.length;i++){
+      if(all[i].gone || all[i].closed) continue;
+      if(map[all[i].token]===false){ all[i].gone=true; changed=true; }
+      else if(shut[all[i].token]){ all[i].closed=true; changed=true; }
+    }
     if(changed){ saveBooked(all); if(TAB==='mine') render(true); }
   })['catch'](function(){});
 }
@@ -720,10 +864,13 @@ function viewMine(){
        +'<div style="font-weight:700;font-size:16.5px;margin:9px 0 12px">'+esc(x.title)+'</div>'
        +'<div class="row" style="gap:10px">'
        +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px" data-bk="'+x.id+'" data-tk="'+x.token+'">Who booked</button>'
-       +(live?'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cl="'+x.id+'" data-tk="'+x.token+'">Close ad</button>'
+       +(live?'<a class="btn wa" style="width:auto;padding:11px 14px;font-size:14.5px" href="https://wa.me/?text='
+             +encodeURIComponent(x.share||(x.title+' '+postLink(x.id)))+'" target="_blank" rel="noopener">Share</a>'
+             +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cl="'+x.id+'" data-tk="'+x.token+'">Close ad</button>'
              :'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-delad="'+x.id+'">Delete</button>')
        +'</div></div>'; }).join('')+'</div>'
      : '<div class="empty"><b>Nothing posted yet</b>Your runs will show up here with a list of who booked.</div>')
+   +alertsCard()
    +'<div class="foot">Hamrah · GIKI</div></div>';
 }
 function showBookings(id,token){
@@ -776,6 +923,9 @@ document.addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){
   var t=e.target, el;
+  if((el=t.closest('[data-pushon]'))){ pushOn(el); return; }
+  if((el=t.closest('[data-pushoff]'))){ pushOff(el); return; }
+  if(t.closest('#alerthide')){ try{ localStorage.setItem(AHID,'1'); }catch(err){} render(true); return; }
   if((el=t.closest('[data-tab]'))){ TAB=el.getAttribute('data-tab'); render();
     if(TAB==='mine') refreshBooked(); return; }
   if((el=t.closest('[data-f]'))){ FILTER=el.getAttribute('data-f'); render(); return; }
@@ -836,7 +986,14 @@ document.addEventListener('click',function(e){
     var sl=SLOTS[P.cat]||SLOTS.food; P.hours=sl[Math.min(2,sl.length-1)];
     render(); return;
   }
-  if((el=t.closest('[data-kind]'))){ P.kind=el.getAttribute('data-kind'); render(); return; }
+  if((el=t.closest('[data-kind]'))){
+    // keep whatever was already typed when switching "I'm going" / "I want something"
+    var keep={}, ids=['f-title','f-pickup','f-leaves','f-when','f-fee','f-notes','f-name','f-phone'];
+    ids.forEach(function(id){ var e=$('#'+id); if(e) keep[id]=e.value; });
+    P.kind=el.getAttribute('data-kind'); render(true);
+    ids.forEach(function(id){ var e=$('#'+id); if(e && keep[id]!=null) e.value=keep[id]; });
+    return;
+  }
   if(t.closest('[data-postevent]')){
     P={cat:'event',kind:'offer',hours:SLOTS.event[2]}; TAB='post'; render(); return;
   }
@@ -874,7 +1031,7 @@ document.addEventListener('visibilitychange',function(){
   if(!document.hidden && (TAB==='board'||TAB==='events')) loadBoard();
 });
 
-render(); loadBoard(); refreshBooked();
+readHash(); render(); loadBoard(); refreshBooked(); pushInit();
 </script>
 </body>
 </html>
