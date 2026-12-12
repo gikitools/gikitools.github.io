@@ -130,6 +130,15 @@ main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch
 .pill.event{background:var(--event-soft);color:var(--event)}
 .pill.want{background:var(--want-soft);color:var(--want)}
 .pill.ok{background:var(--brand-soft);color:var(--brand)}
+.hurry{margin:4px 16px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.hurry .hd{padding:10px 14px 4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.hurry button{display:flex;gap:10px;width:100%;text-align:left;padding:10px 14px;border-top:1px solid var(--line);font-size:15px;align-items:center}
+.hurry button b{color:var(--food);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hurry button span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crave{display:block;width:calc(100% - 32px);margin:4px 16px 6px;padding:12px 14px;border-radius:14px;text-align:left;
+       background:var(--want-soft);color:var(--want);font-size:15px}
+.crave b{font-family:var(--display)}
+.earned{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--brand)}
 .pill.flat{background:var(--surface-2);color:var(--ink-2);text-transform:none;letter-spacing:0;font-weight:600}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
@@ -323,6 +332,19 @@ function dropBooked(tok){ saveBooked(booked().filter(function(x){ return x.token
 function dropMine(id){ try{ var a=mine().filter(function(x){ return x.id!==id; });
   localStorage.setItem(MINE,JSON.stringify(a)); }catch(e){} }
 function mine(){ try{ return JSON.parse(localStorage.getItem(MINE)||'[]'); }catch(e){ return []; } }
+/* Post again: same post, new time. Older posts only remember their title. */
+function postAgain(id){
+  var x=null, a=mine(); for(var i=0;i<a.length;i++) if(a[i].id===id) x=a[i];
+  if(!x || (x.cat!=='food' && x.cat!=='ride' && x.cat!=='event')) return;
+  var sl=SLOTS[x.cat]||SLOTS.food;
+  P={cat:x.cat,kind:(x.kind==='request'?'request':'offer'),hours:(x.hours && sl.indexOf(x.hours)>-1)?x.hours:sl[Math.min(2,sl.length-1)]};
+  TAB='post'; render();
+  function put(id,v){ var e=$('#'+id); if(e && v!=null && v!=='') e.value=v; }
+  put('f-title',x.title); put('f-pickup',x.pickup); put('f-notes',x.notes);
+  put('f-fee',x.fee>0?x.fee:''); put('f-cap',x.cap); put('f-leaves',x.leaves);
+  if(x.cat==='event') put('f-name',x.host);
+  toast(x.cat==='ride'?'Pick the new day and time, then post.':'Check the time, then post.');
+}
 function remember(o){ try{ var a=mine(); a.unshift(o); localStorage.setItem(MINE,JSON.stringify(a.slice(0,40))); }catch(e){} }
 function markClosed(id){ try{ var a=mine();
   for(var i=0;i<a.length;i++) if(a[i].id===id) a[i].closed=true;
@@ -337,20 +359,53 @@ var standalone = window.navigator.standalone === true ||
 var TAB='board', FILTER='all', ADS=[], ERR='', FIRST=true, openAdId=null, qty=1;
 
 /* ---------- data ---------- */
+/* The board is kept on the phone. Each refresh asks only for posts that changed
+   since the last one, so a quiet minute costs almost no data. A full copy is
+   fetched the first time, and again once a day to stay tidy. */
+var BOARD='hamrah.board.v1', CURSOR=null, FULLAT=0, SKEW=0;
+(function(){ try{ var b=JSON.parse(localStorage.getItem(BOARD)||'null');
+  if(b && b.ads && b.cursor && b.fullAt > Date.now()-86400000){ ADS=b.ads; CURSOR=b.cursor; FULLAT=b.fullAt; }
+}catch(e){} })();
+function saveBoard(){ try{ localStorage.setItem(BOARD,JSON.stringify({ads:ADS,cursor:CURSOR,fullAt:FULLAT})); }catch(e){} }
+function boardFetch(){
+  if(FULLAT < Date.now()-86400000) CURSOR=null;
+  var since=CURSOR;
+  return db.rpc('board_since',{p_since:since}).then(function(r){
+    if(r.error){
+      // database not updated yet: fall back to the old way
+      return db.from('ads_public').select('*').then(function(o){ return {error:o.error, rows:o.data||[], full:true}; });
+    }
+    var d=r.data||{};
+    if(d.now){ SKEW=new Date(d.now).getTime()-Date.now(); CURSOR=d.now; }
+    if(d.full || !since) FULLAT=Date.now();
+    return {rows:d.rows||[], gone:d.gone||[], full:!!(d.full || !since)};
+  });
+}
 function loadBoard(showSpin){
   if(!CONFIGURED){ FIRST=false; render(); return Promise.resolve(); }
   var btn=$('#refresh'); if(showSpin&&btn) btn.classList.add('spin');
-  return db.from('ads_public').select('*').then(function(r){
+  return boardFetch().then(function(r){
     if(btn) btn.classList.remove('spin');
     var before=JSON.stringify(ADS);
     if(r.error){ ERR='Could not reach the board. Check your connection and tap refresh.'; }
     else {
       ERR='';
-      var next=r.data||[];
+      var next=r.rows, i;
+      if(!r.full){
+        var map={}, keep=[];
+        for(i=0;i<ADS.length;i++) map[ADS[i].id]=ADS[i];
+        for(i=0;i<r.rows.length;i++) map[r.rows[i].id]=r.rows[i];
+        for(i=0;i<r.gone.length;i++) delete map[r.gone[i]];
+        for(var k in map) if(map.hasOwnProperty(k)) keep.push(map[k]);
+        next=keep;
+      }
+      var now=Date.now()+SKEW;
+      next=next.filter(function(a){ return new Date(a.expires_at).getTime() > now; })
+        .sort(function(a,b){ return (new Date(a.expires_at).getTime()-new Date(b.expires_at).getTime()) || (a.id<b.id?-1:1); });
       // only repaint when something actually changed, so the list
       // never jumps under a thumb mid-scroll
-      if(JSON.stringify(next)===before && !FIRST){ if(showSpin) toast('Board is up to date.'); openWanted(); return; }
-      ADS=next;
+      if(JSON.stringify(next)===before && !FIRST){ saveBoard(); if(showSpin) toast('Board is up to date.'); openWanted(); return; }
+      ADS=next; saveBoard();
     }
     FIRST=false; render(true);
     if(!r.error) openWanted();
@@ -398,6 +453,10 @@ function pushInit(){
   navigator.serviceWorker.register('sw.js').then(function(reg){ return reg.pushManager.getSubscription(); })
   .then(function(s){
     PUSH = s ? 'on' : (Notification.permission==='denied' ? 'denied' : 'off');
+    // phones that turned alerts on before match alerts existed: tell the server which phone this is, once
+    try{ if(s && localStorage.getItem('hamrah.pushdev.v1')!==s.endpoint){ var j=s.toJSON();
+      db.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_device:deviceId()}).then(function(r){
+        if(!r.error) try{ localStorage.setItem('hamrah.pushdev.v1',j.endpoint); }catch(e){} },function(){}); } }catch(e){}
     if(TAB==='board'||TAB==='mine') render(true);
   })['catch'](function(){});
   // tapping an alert while Hamrah is open: jump to that post
@@ -415,10 +474,10 @@ function pushOn(btn){
     return r[0].pushManager.subscribe({userVisibleOnly:true, applicationServerKey:keyBytes(r[1].public_key)});
   }).then(function(s){
     var j=s.toJSON();
-    return db.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})
+    return db.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_device:deviceId()})
       .then(function(r){ if(r.error) throw r.error; });
   }).then(function(){
-    PUSH='on'; toast('Alerts are on. You will hear about new posts.'); render(true);
+    PUSH='on'; toast('Alerts are on. See you at 7 pm.'); render(true);
   })['catch'](function(e){
     if(e==='perm') toast(PUSH==='denied' ? 'Alerts are blocked in your phone settings.' : 'Alerts not turned on.');
     else toast((e && e.message) ? e.message : 'Could not turn on alerts. Check your connection and try again.');
@@ -437,15 +496,69 @@ function pushOff(btn){
 }
 function alertsCard(){
   var line, btn='';
-  if(PUSH==='on'){ line='On. You get an alert when someone posts.';
+  if(PUSH==='on'){ line='On. One alert a day at 7 pm with what is open, and an alert when someone posts what you asked for.';
     btn='<button class="btn ghost" style="width:auto;padding:10px 14px;font-size:14.5px" data-pushoff>Turn off</button>'; }
-  else if(PUSH==='off'){ line='Get an alert when someone posts a run, ride or event.';
+  else if(PUSH==='off'){ line='One alert a day at 7 pm with what is open, and an alert when someone posts what you asked for.';
     btn='<button class="btn" style="width:auto;padding:10px 14px;font-size:14.5px" data-pushon>Turn on</button>'; }
   else if(PUSH==='denied') line='Blocked. To allow them, open your phone’s Settings → Notifications → Hamrah.';
   else if(isIOS && !standalone) line='Add Hamrah to your Home Screen first, then you can turn on alerts here.';
   else return '';
   return '<div class="sectitle">Alerts</div><div class="card" style="padding:15px">'
     +'<div class="row" style="gap:12px"><div class="tiny" style="flex:1">'+line+'</div>'+btn+'</div></div>';
+}
+
+/* ---------- matching words: same rules as the database ---------- */
+var STOPW=('the and from for need needs want wants ride rides food run runs going any one someone please today tonight tomorrow '
+ +'back with some get drop pick pickup near via car seat seats who can anyone order orders main gate hostel morning evening night '
+ +'friday saturday sunday monday tuesday wednesday thursday asap also bring buy got have will giki campus gik uni university home city').split(' ');
+var SYN={isb:'islamabad',islamabad:'islamabad',pindi:'islamabad',rawalpindi:'islamabad',rwp:'islamabad',faizabad:'islamabad',isl:'islamabad',
+ pesh:'peshawar',peshawar:'peshawar',hayatabad:'peshawar',psh:'peshawar',lhr:'lahore',lahore:'lahore',atd:'abbottabad',abbottabad:'abbottabad',
+ abbotabad:'abbottabad',mcd:'mcdonalds',mcdonalds:'mcdonalds',mcdonald:'mcdonalds',"mcdonald's":'mcdonalds',macdonalds:'mcdonalds',kfc:'kfc'};
+var NICE={kfc:'KFC',mcdonalds:'McDonald\u2019s'};
+function words(t){ var out=[];
+  String(t||'').toLowerCase().split(/[^a-z']+/).forEach(function(w){
+    if(w.length<3 || STOPW.indexOf(w)>-1) return; w=SYN[w]||w; if(out.indexOf(w)<0) out.push(w); });
+  return out; }
+function niceWord(w){ return NICE[w] || (w.charAt(0).toUpperCase()+w.slice(1)); }
+/* "5 people want KFC": food requests that name the same place */
+function cravings(){
+  var now=Date.now()+SKEW, count={}, best=null;
+  ADS.forEach(function(a){
+    if(a.category!=='food' || a.kind!=='request' || new Date(a.expires_at).getTime()<=now) return;
+    words(a.title).forEach(function(w){ count[w]=(count[w]||0)+1; });
+  });
+  for(var w in count) if(count.hasOwnProperty(w) && count[w]>=2 && (!best || count[w]>count[best])) best=w;
+  return best ? {word:best, n:count[best]} : null;
+}
+function craveCard(){
+  var c=cravings(); if(!c) return '';
+  return '<button class="crave" data-runfor="'+esc(c.word)+'"><b>'+c.n+' people want '+esc(niceWord(c.word))+'</b> right now. '
+    +'Going? Post a run and they can order from you \u2192</button>';
+}
+/* posts about to close, or with one or two places left */
+function hurryList(){
+  var now=Date.now()+SKEW;
+  return ADS.filter(function(a){
+    if(!isRun(a) || a.kind!=='offer') return false;
+    var ms=new Date(a.expires_at).getTime()-now, rem=a.capacity-a.taken;
+    return rem>0 && ms>0 && (ms<=3600000 || (rem<=2 && a.capacity>2));
+  }).sort(function(a,b){ return new Date(a.expires_at)-new Date(b.expires_at); }).slice(0,3);
+}
+function hurryCard(){
+  var l=hurryList(); if(!l.length) return '';
+  var now=Date.now()+SKEW;
+  return '<div class="hurry"><div class="hd">Leaving soon \u00b7 last places</div>'+l.map(function(a){
+    var ms=new Date(a.expires_at).getTime()-now, rem=a.capacity-a.taken;
+    var tag = ms<=3600000 ? Math.max(1,Math.round(ms/60000))+' min' : rem+' '+unitOf(a.category,rem>1)+' left';
+    return '<button data-ad="'+a.id+'"><b>'+tag+'</b><span>'+esc(a.title)+'</span>\u2192</button>';
+  }).join('')+'</div>';
+}
+/* what a runner or driver has made from a post */
+function earnedLine(a){
+  if(a.kind!=='offer' || !(a.fee>0) || !(a.taken>0) || !isRun(a)) return '';
+  var first=String(a.host_name).split(' ')[0], amt=rs(a.fee*a.taken);
+  return a.category==='food' ? 'This run '+(a.taken>=a.capacity?'earned ':'has earned ')+first+' '+amt
+                             : first+'\u2019s seats '+(a.taken>=a.capacity?'brought in ':'have brought in ')+amt;
 }
 
 /* ---------- board ---------- */
@@ -473,6 +586,7 @@ function adCard(a){
    +'<span class="nums" data-cd="'+exp+'">'+left(exp-Date.now())+'</span></div>'
    +((!wanted && !ev && a.taken>0)
      ? '<div class="meter '+(rem<=2?'low':'')+'"><span style="width:'+pct+'%"></span></div>' : '')
+   +(full && earnedLine(a) ? '<div class="earned">'+esc(earnedLine(a))+'</div>' : '')
    +'<div class="bot"><div class="avatar">'+initials(a.host_name)+'</div>'
    +'<div class="nm">'+esc(a.host_name)+'</div>'
    +'<div class="cta">'+ctaFor(a)+'</div></div></button>';
@@ -497,9 +611,10 @@ function viewBoard(){
    +((isIOS && !standalone && !hintOff())
      ? '<div class="iosbar" id="iosbar"><div>Tap the share button below, then <b>Add to Home Screen</b> \u2014 it opens like a real app and can send you alerts.</div><button id="ioshide" aria-label="Dismiss">\u00d7</button></div>' : '')
    +((PUSH==='off' && !alertHintOff())
-     ? '<div class="iosbar"><div>Get a phone alert when someone posts a run, ride or event.<br>'
+     ? '<div class="iosbar"><div>Get one alert a day at 7 pm with tonight\u2019s runs and rides, and an alert when someone posts what you asked for.<br>'
        +'<button class="onbtn" data-pushon>Turn on alerts</button></div>'
        +'<button id="alerthide" aria-label="Dismiss">\u00d7</button></div>' : '')
+   +(FIRST?'':craveCard()+hurryCard())
    +'<div class="filterbar">'
    +'<button class="chip" data-f="all" aria-pressed="'+(FILTER==='all')+'">All</button>'
    +'<button class="chip" data-f="food" aria-pressed="'+(FILTER==='food')+'">Food runs</button>'
@@ -579,7 +694,8 @@ function sheetAd(a){
    +(a.fee>0 ? '<div class="kv"><span class="muted">'+(wanted?'They will pay':'Per '+unitOf(a.category))
        +'</span><b class="nums">'+rs(a.fee)+'</b></div>' : '')
    +'</div>'
-   +(a.notes?'<div class="note" style="margin-bottom:16px"><b>'+first+':</b> '+esc(a.notes)+'</div>':'');
+   +(a.notes?'<div class="note" style="margin-bottom:16px"><b>'+first+':</b> '+esc(a.notes)+'</div>':'')
+   +(earnedLine(a)?'<div class="earned" style="margin:-4px 0 14px">'+esc(earnedLine(a))+'</div>':'');
 
   if(ev) out += '<div class="note" style="margin-bottom:16px">Tickets are sold by the organiser, not here. '
     +'Tap below and you will be put in touch with whoever is selling them.</div>';
@@ -780,7 +896,7 @@ function doPost(){
   db.rpc('create_ad',{p_category:c,p_title:title,p_pickup:pickup,p_leaves:leaves,
     p_notes:g('f-notes'),p_fee:fee,p_capacity:cap,p_host_name:name,
     p_host_batch:'',p_host_phone:phone,p_hours:hours,p_kind:k,
-    p_starts_at:dep?dep.toISOString():null}).then(function(r){
+    p_starts_at:dep?dep.toISOString():null,p_device:deviceId()}).then(function(r){
     if(r.error){ b.disabled=false; b.textContent='Try again'; return bad(r.error.message); }
     var x=(r.data&&r.data[0])||{};
     var share=title+' \u2014 '+leaves+'. '
@@ -791,7 +907,9 @@ function doPost(){
       +' '+postLink(x.id);
     callFn({id:x.id})['catch'](function(){});  // alert everyone who turned alerts on
     remember({id:x.id,token:x.manage_token,title:title,cat:c,at:Date.now(),
-      ends:dep?dep.getTime():Date.now()+hours*3600000,closed:false,share:share});
+      ends:dep?dep.getTime():Date.now()+hours*3600000,closed:false,share:share,
+      kind:k,pickup:pickup,notes:g('f-notes'),fee:fee,cap:cap,hours:(c==='ride'?null:hours),
+      leaves:(c==='ride'?'':leaves),host:(c==='event'?name:'')});
     P={cat:null,kind:'offer',hours:6}; TAB=(c==='event'?'events':'board'); FIRST=false;
     loadBoard();
     setSheet(grab()
@@ -799,6 +917,9 @@ function doPost(){
      +'<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5 10 18 20 6"/></svg></div>'
      +'<h2 style="font-size:22px">It\u2019s live</h2>'
      +'<p class="muted tiny" style="margin:8px 18px 0">Now send it to your WhatsApp groups. That is what fills it.</p></div>'
+     +(k==='request' && PUSH==='on' ? '<div class="note" style="margin-top:14px">We\u2019ll send you an alert as soon as someone posts a matching '+(c==='ride'?'ride':'food run')+'.</div>'
+       : k==='request' && PUSH==='off' ? '<div class="note" style="margin-top:14px">Turn on alerts and we\u2019ll tell you the moment someone posts a matching '+(c==='ride'?'ride':'food run')+'.'
+         +'<button class="btn" style="margin-top:10px" data-pushon>Turn on alerts</button></div>' : '')
      +'<a class="btn wa" style="margin-top:18px" href="https://wa.me/?text='+encodeURIComponent(share)+'" target="_blank" rel="noopener">Share to WhatsApp</a>'
      +'<button class="btn ghost" style="margin-top:11px" data-close>Done</button>'
      +'<p class="tiny muted" style="text-align:center;margin:12px 0 0">Find it under <b>Mine</b> to see who joined.</p>');
@@ -867,7 +988,8 @@ function viewMine(){
        +(live?'<a class="btn wa" style="width:auto;padding:11px 14px;font-size:14.5px" href="https://wa.me/?text='
              +encodeURIComponent(x.share||(x.title+' '+postLink(x.id)))+'" target="_blank" rel="noopener">Share</a>'
              +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-cl="'+x.id+'" data-tk="'+x.token+'">Close ad</button>'
-             :'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-delad="'+x.id+'">Delete</button>')
+             :'<button class="btn" style="width:auto;padding:11px 14px;font-size:14.5px" data-again="'+x.id+'">Post again</button>'
+              +'<button class="btn ghost" style="padding:11px 14px;font-size:14.5px;color:var(--danger)" data-delad="'+x.id+'">Delete</button>')
        +'</div></div>'; }).join('')+'</div>'
      : '<div class="empty"><b>Nothing posted yet</b>Your runs will show up here with a list of who booked.</div>')
    +alertsCard()
@@ -994,6 +1116,12 @@ document.addEventListener('click',function(e){
     ids.forEach(function(id){ var e=$('#'+id); if(e && keep[id]!=null) e.value=keep[id]; });
     return;
   }
+  if((el=t.closest('[data-runfor]'))){
+    P={cat:'food',kind:'offer',hours:SLOTS.food[2]}; TAB='post'; hideSheet(); render();
+    var ft=$('#f-title'); if(ft) ft.value=niceWord(el.getAttribute('data-runfor'))+' ';
+    return;
+  }
+  if((el=t.closest('[data-again]'))){ postAgain(el.getAttribute('data-again')); return; }
   if(t.closest('[data-postevent]')){
     P={cat:'event',kind:'offer',hours:SLOTS.event[2]}; TAB='post'; render(); return;
   }
